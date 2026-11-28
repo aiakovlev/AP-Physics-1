@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AP Physics 1 Virtual Labs</title>
+<meta name="description" content="Interactive virtual labs for AP Physics 1. Collect data in a simulation and analyze it the way you would in a real lab.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23181b1e'/%3E%3Cpath d='M4 25h4c2-17 6-17 8 0c1.4-11 4.6-11 6 0c1-7 3-7 4 0h2' fill='none' stroke='%233cc6c2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f4f3; --surface:#ffffff; --ink:#1d2327; --ink-soft:#4f5a61; --line:#d4dadd; --line-strong:#a9b3b8;
+  --accent:#c4222b; --accent-hover:#a61b23; --accent-ink:#ffffff; --focus:#2563d9;
+  --band:#181b1e; --band-ink:#e6e9eb; --band-soft:#aab4ba; --band-grid:rgba(255,255,255,0.045); --band-grid-major:rgba(255,255,255,0.085);
+  --trace:#3cc6c2; --axis:#5b656c; --art-bg:#181b1e;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#13171a; --surface:#1b2024; --ink:#e7ebed; --ink-soft:#a8b2b8; --line:#2f373d; --line-strong:#4b555c;
+    --accent:#cf3740; --accent-hover:#de4b53; --focus:#7ea8ff;
+    --band:#0e1012;
+    color-scheme: dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size:17px; line-height:1.55;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--focus); outline-offset:3px; border-radius:4px}
+.wrap{max-width:1080px; margin:0 auto; padding:0 clamp(18px,4vw,40px)}
+
+/* Header: a dark band ruled like graph paper, with the cart's bouncing position–time trace */
+.band{
+  background-color:var(--band); color:var(--band-ink);
+  background-image:
+    linear-gradient(var(--band-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--band-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--band-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--band-grid) 1px, transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px;
+  background-position:-1px -1px;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:clamp(20px,3vw,32px);
+}
+.band-inner{padding-top:clamp(40px,7vw,76px)}
+.band h1{font-size:clamp(2.3rem,5.4vw,3.6rem); line-height:1.05; letter-spacing:-0.02em; margin:0 0 .4em}
+.band p{margin:0; max-width:56ch; color:var(--band-soft); font-size:clamp(1.02rem,1.6vw,1.15rem)}
+.trace{display:block; width:100%; height:auto; margin-top:clamp(24px,4vw,40px)}
+.trace .axis{stroke:var(--axis); stroke-width:1.5}
+.trace .line{fill:none; stroke:var(--trace); stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round}
+.trace .dots{fill:var(--trace)}
+.trace .lbl{fill:var(--band-soft); font:400 13px "Atkinson Hyperlegible", system-ui, sans-serif}
+@media (max-width:600px){ .trace .lbl{display:none} }
+@media (prefers-reduced-motion: no-preference){
+  .trace .line{stroke-dasharray:1; stroke-dashoffset:1; animation:draw 2.4s cubic-bezier(.3,.6,.3,1) .2s forwards}
+  .trace .dots{opacity:0; animation:fade .6s ease-out 2.2s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fade{to{opacity:1}}
+}
+
+/* Units and labs */
+main.wrap{padding-top:clamp(36px,6vw,64px)}
+.unit + .unit{margin-top:clamp(40px,6vw,64px)}
+.unit h2{font-size:clamp(1.4rem,2.6vw,1.75rem); line-height:1.2; margin:0 0 18px}
+.unit h2 span{color:var(--ink-soft); font-weight:400}
+.lab{
+  display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+  background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+}
+@media (max-width:760px){ .lab{grid-template-columns:minmax(0,1fr)} }
+.lab-art{background:var(--art-bg); display:flex; align-items:flex-end}
+.lab-art svg{display:block; width:100%; height:auto}
+.lab-body{padding:clamp(20px,3vw,32px)}
+.lab-body h3{font-size:1.4rem; line-height:1.2; margin:0 0 .45em}
+.lab-body h3 a{text-decoration:none}
+.lab-body h3 a:hover{text-decoration:underline; text-underline-offset:3px}
+.lab-body p{margin:0 0 1em; max-width:60ch}
+.lab-meta{margin:0 0 1.3em; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:8px}
+.lab-meta li{font-size:.88rem; padding:.25em .7em; border:1px solid var(--line-strong); border-radius:999px; color:var(--ink-soft)}
+.topics{font-size:.95rem; color:var(--ink-soft)}
+.topics b{color:var(--ink)}
+.open{
+  display:inline-block; text-decoration:none; font-weight:700;
+  background:var(--accent); color:var(--accent-ink); padding:.7em 1.3em; border-radius:8px;
+}
+.open:hover{background:var(--accent-hover)}
+.more{margin:clamp(40px,6vw,64px) 0 0; color:var(--ink-soft); max-width:60ch}
+
+footer{margin-top:clamp(48px,7vw,80px); border-top:1px solid var(--line); padding:22px 0 36px; color:var(--ink-soft); font-size:.9rem}
+footer p{margin:0 0 .3em}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap band-inner">
+    <h1>AP Physics 1<br>Virtual Labs</h1>
+    <p>Interactive labs where you collect your own data in a simulation, then analyze it the way you would in a real lab.</p>
+  </div>
+  <div class="wrap">
+    <svg class="trace" viewBox="0 0 900 250" role="img" aria-label="Position–time graph of a cart bouncing up and down a ramp, with each peak lower than the one before">
+      <line class="axis" x1="0" y1="214" x2="900" y2="214"/>
+      <line class="axis" x1="0" y1="8" x2="0" y2="214"/>
+      <text class="lbl" x="896" y="236" text-anchor="end">time</text>
+      <text class="lbl" x="10" y="20">position</text>
+      <g class="dots"><circle cx="0.0" cy="214.0" r="2"/><circle cx="10.0" cy="214.0" r="2"/><circle cx="20.0" cy="214.0" r="2"/><circle cx="30.0" cy="214.0" r="2"/><circle cx="40.0" cy="214.0" r="2"/><circle cx="50.0" cy="214.0" r="2"/><circle cx="60.0" cy="214.0" r="2"/><circle cx="70.0" cy="214.0" r="2"/><circle cx="80.0" cy="148.0" r="2"/><circle cx="90.0" cy="95.8" r="2"/><circle cx="100.0" cy="57.3" r="2"/><circle cx="110.0" cy="33.1" r="2"/><circle cx="120.0" cy="22.7" r="2"/><circle cx="130.0" cy="25.9" r="2"/><circle cx="140.0" cy="43.6" r="2"/><circle cx="150.0" cy="74.9" r="2"/><circle cx="160.0" cy="120.0" r="2"/><circle cx="170.0" cy="179.4" r="2"/><circle cx="180.0" cy="184.0" r="2"/><circle cx="190.0" cy="134.2" r="2"/><circle cx="200.0" cy="98.3" r="2"/><circle cx="210.0" cy="76.3" r="2"/><circle cx="220.0" cy="68.3" r="2"/><circle cx="230.0" cy="74.1" r="2"/><circle cx="240.0" cy="93.9" r="2"/><circle cx="250.0" cy="127.6" r="2"/><circle cx="260.0" cy="175.3" r="2"/><circle cx="270.0" cy="195.7" r="2"/><circle cx="280.0" cy="151.9" r="2"/><circle cx="290.0" cy="122.0" r="2"/><circle cx="300.0" cy="106.1" r="2"/><circle cx="310.0" cy="104.1" r="2"/><circle cx="320.0" cy="116.0" r="2"/><circle cx="330.0" cy="141.9" r="2"/><circle cx="340.0" cy="181.7" r="2"/><circle cx="350.0" cy="197.3" r="2"/><circle cx="360.0" cy="160.9" r="2"/><circle cx="370.0" cy="138.4" r="2"/><circle cx="380.0" cy="129.9" r="2"/><circle cx="390.0" cy="135.3" r="2"/><circle cx="400.0" cy="154.6" r="2"/><circle cx="410.0" cy="187.9" r="2"/><circle cx="420.0" cy="197.9" r="2"/><circle cx="430.0" cy="168.4" r="2"/><circle cx="440.0" cy="152.7" r="2"/><circle cx="450.0" cy="151.0" r="2"/><circle cx="460.0" cy="163.2" r="2"/><circle cx="470.0" cy="189.3" r="2"/><circle cx="480.0" cy="202.2" r="2"/><circle cx="490.0" cy="177.1" r="2"/><circle cx="500.0" cy="166.0" r="2"/><circle cx="510.0" cy="168.8" r="2"/><circle cx="520.0" cy="185.5" r="2"/><circle cx="530.0" cy="212.2" r="2"/><circle cx="540.0" cy="187.9" r="2"/><circle cx="550.0" cy="177.5" r="2"/><circle cx="560.0" cy="181.0" r="2"/><circle cx="570.0" cy="198.4" r="2"/><circle cx="580.0" cy="202.9" r="2"/><circle cx="590.0" cy="188.1" r="2"/><circle cx="600.0" cy="187.2" r="2"/><circle cx="610.0" cy="200.3" r="2"/><circle cx="620.0" cy="204.8" r="2"/><circle cx="630.0" cy="193.4" r="2"/><circle cx="640.0" cy="195.9" r="2"/><circle cx="650.0" cy="212.3" r="2"/><circle cx="660.0" cy="200.3" r="2"/><circle cx="670.0" cy="198.9" r="2"/><circle cx="680.0" cy="211.4" r="2"/><circle cx="690.0" cy="203.1" r="2"/><circle cx="700.0" cy="203.7" r="2"/><circle cx="710.0" cy="210.9" r="2"/><circle cx="720.0" cy="204.6" r="2"/><circle cx="730.0" cy="212.3" r="2"/><circle cx="740.0" cy="207.0" r="2"/><circle cx="750.0" cy="212.2" r="2"/><circle cx="760.0" cy="208.6" r="2"/><circle cx="770.0" cy="213.0" r="2"/><circle cx="780.0" cy="210.7" r="2"/><circle cx="790.0" cy="207.4" r="2"/><circle cx="800.0" cy="207.0" r="2"/><circle cx="810.0" cy="207.0" r="2"/><circle cx="820.0" cy="207.0" r="2"/><circle cx="830.0" cy="207.0" r="2"/><circle cx="840.0" cy="207.0" r="2"/><circle cx="850.0" cy="207.0" r="2"/><circle cx="860.0" cy="207.0" r="2"/><circle cx="870.0" cy="207.0" r="2"/><circle cx="880.0" cy="207.0" r="2"/><circle cx="890.0" cy="207.0" r="2"/><circle cx="900.0" cy="207.0" r="2"/></g>
+      <path class="line" pathLength="1" d="M0.0,214.0 L70.0,214.0 L73.8,187.6 L77.5,163.1 L81.2,140.5 L85.0,120.0 L88.8,101.3 L92.5,84.7 L96.2,70.0 L100.0,57.3 L103.8,46.5 L107.5,37.7 L111.2,30.8 L115.0,25.9 L118.8,23.0 L122.5,22.0 L126.2,23.0 L130.0,25.9 L133.8,30.8 L137.5,37.7 L141.2,46.5 L145.0,57.3 L148.8,70.0 L152.5,84.7 L156.2,101.3 L160.0,120.0 L163.8,140.5 L167.5,163.1 L171.2,187.6 L175.0,214.0 L178.3,193.9 L181.5,175.3 L184.8,158.2 L188.1,142.5 L191.3,128.4 L194.6,115.7 L197.9,104.6 L201.2,94.9 L204.4,86.7 L207.7,80.0 L211.0,74.8 L214.2,71.1 L217.5,68.8 L220.8,68.1 L224.0,68.8 L227.3,71.1 L230.6,74.8 L233.8,80.0 L237.1,86.7 L240.4,94.9 L243.7,104.6 L246.9,115.7 L250.2,128.4 L253.5,142.5 L256.7,158.2 L260.0,175.3 L263.3,193.9 L266.5,214.0 L269.4,198.7 L272.2,184.6 L275.1,171.6 L277.9,159.7 L280.8,148.9 L283.6,139.3 L286.5,130.8 L289.3,123.5 L292.2,117.2 L295.0,112.2 L297.9,108.2 L300.7,105.4 L303.6,103.7 L306.4,103.1 L309.3,103.7 L312.1,105.4 L315.0,108.2 L317.8,112.2 L320.7,117.2 L323.5,123.5 L326.4,130.8 L329.2,139.3 L332.1,148.9 L334.9,159.7 L337.8,171.6 L340.6,184.6 L343.5,198.7 L346.3,214.0 L348.8,202.4 L351.3,191.6 L353.8,181.7 L356.3,172.7 L358.8,164.5 L361.2,157.2 L363.7,150.8 L366.2,145.2 L368.7,140.5 L371.2,136.6 L373.7,133.6 L376.2,131.4 L378.6,130.1 L381.1,129.7 L383.6,130.1 L386.1,131.4 L388.6,133.6 L391.1,136.6 L393.5,140.5 L396.0,145.2 L398.5,150.8 L401.0,157.2 L403.5,164.5 L406.0,172.7 L408.5,181.7 L410.9,191.6 L413.4,202.4 L415.9,214.0 L418.1,205.2 L420.2,197.0 L422.4,189.5 L424.6,182.6 L426.7,176.4 L428.9,170.9 L431.1,166.0 L433.2,161.7 L435.4,158.1 L437.6,155.2 L439.7,152.9 L441.9,151.3 L444.1,150.3 L446.2,149.9 L448.4,150.3 L450.6,151.3 L452.7,152.9 L454.9,155.2 L457.1,158.1 L459.2,161.7 L461.4,166.0 L463.6,170.9 L465.7,176.4 L467.9,182.6 L470.1,189.5 L472.2,197.0 L474.4,205.2 L476.6,214.0 L478.4,207.3 L480.3,201.1 L482.2,195.4 L484.1,190.2 L486.0,185.4 L487.9,181.2 L489.8,177.5 L491.7,174.3 L493.5,171.5 L495.4,169.3 L497.3,167.6 L499.2,166.3 L501.1,165.6 L503.0,165.3 L504.9,165.6 L506.8,166.3 L508.7,167.6 L510.5,169.3 L512.4,171.5 L514.3,174.3 L516.2,177.5 L518.1,181.2 L520.0,185.4 L521.9,190.2 L523.8,195.4 L525.6,201.1 L527.5,207.3 L529.4,214.0 L531.1,208.9 L532.7,204.2 L534.4,199.8 L536.0,195.9 L537.7,192.3 L539.3,189.1 L540.9,186.3 L542.6,183.8 L544.2,181.7 L545.9,180.0 L547.5,178.7 L549.2,177.8 L550.8,177.2 L552.5,177.0 L554.1,177.2 L555.8,177.8 L557.4,178.7 L559.1,180.0 L560.7,181.7 L562.3,183.8 L564.0,186.3 L565.6,189.1 L567.3,192.3 L568.9,195.9 L570.6,199.8 L572.2,204.2 L573.9,208.9 L575.5,214.0 L577.0,210.1 L578.4,206.5 L579.8,203.2 L581.3,200.2 L582.7,197.5 L584.1,195.1 L585.6,192.9 L587.0,191.0 L588.4,189.5 L589.9,188.2 L591.3,187.2 L592.7,186.5 L594.2,186.0 L595.6,185.9 L597.0,186.0 L598.5,186.5 L599.9,187.2 L601.3,188.2 L602.8,189.5 L604.2,191.0 L605.7,192.9 L607.1,195.1 L608.5,197.5 L610.0,200.2 L611.4,203.2 L612.8,206.5 L614.3,210.1 L615.7,214.0 L617.0,211.1 L618.2,208.3 L619.5,205.8 L620.7,203.5 L622.0,201.5 L623.2,199.6 L624.5,198.0 L625.7,196.6 L627.0,195.4 L628.2,194.4 L629.5,193.6 L630.7,193.1 L632.0,192.7 L633.2,192.6 L634.5,192.7 L635.7,193.1 L637.0,193.6 L638.2,194.4 L639.5,195.4 L640.7,196.6 L642.0,198.0 L643.2,199.6 L644.5,201.5 L645.7,203.5 L647.0,205.8 L648.2,208.3 L649.5,211.1 L650.7,214.0 L651.8,211.8 L652.9,209.7 L654.0,207.8 L655.1,206.0 L656.2,204.5 L657.3,203.1 L658.4,201.8 L659.5,200.7 L660.5,199.8 L661.6,199.1 L662.7,198.5 L663.8,198.1 L664.9,197.8 L666.0,197.8 L667.1,197.8 L668.2,198.1 L669.3,198.5 L670.4,199.1 L671.5,199.8 L672.5,200.7 L673.6,201.8 L674.7,203.1 L675.8,204.5 L676.9,206.0 L678.0,207.8 L679.1,209.7 L680.2,211.8 L681.3,214.0 L682.2,212.3 L683.2,210.7 L684.1,209.3 L685.1,208.0 L686.0,206.8 L687.0,205.7 L687.9,204.7 L688.9,203.9 L689.8,203.2 L690.8,202.7 L691.7,202.2 L692.7,201.9 L693.6,201.7 L694.6,201.7 L695.5,201.7 L696.5,201.9 L697.4,202.2 L698.4,202.7 L699.3,203.2 L700.3,203.9 L701.2,204.7 L702.2,205.7 L703.1,206.8 L704.1,208.0 L705.0,209.3 L706.0,210.7 L706.9,212.3 L707.9,214.0 L708.7,212.7 L709.5,211.5 L710.4,210.4 L711.2,209.4 L712.0,208.5 L712.9,207.7 L713.7,207.0 L714.5,206.3 L715.4,205.8 L716.2,205.4 L717.0,205.0 L717.8,204.8 L718.7,204.7 L719.5,204.6 L720.3,204.7 L721.2,204.8 L722.0,205.0 L722.8,205.4 L723.6,205.8 L724.5,206.3 L725.3,207.0 L726.1,207.7 L727.0,208.5 L727.8,209.4 L728.6,210.4 L729.4,211.5 L730.3,212.7 L731.1,214.0 L731.8,213.0 L732.5,212.1 L733.3,211.3 L734.0,210.5 L734.7,209.8 L735.4,209.2 L736.2,208.7 L736.9,208.2 L737.6,207.8 L738.3,207.5 L739.0,207.2 L739.8,207.0 L740.5,206.9 L741.2,206.9 L741.9,206.9 L742.7,207.0 L743.4,207.2 L744.1,207.5 L744.8,207.8 L745.6,208.2 L746.3,208.7 L747.0,209.2 L747.7,209.8 L748.4,210.5 L749.2,211.3 L749.9,212.1 L750.6,213.0 L751.3,214.0 L752.0,213.3 L752.6,212.6 L753.2,211.9 L753.9,211.3 L754.5,210.8 L755.1,210.4 L755.7,209.9 L756.4,209.6 L757.0,209.3 L757.6,209.0 L758.3,208.8 L758.9,208.7 L759.5,208.6 L760.2,208.6 L760.8,208.6 L761.4,208.7 L762.0,208.8 L762.7,209.0 L763.3,209.3 L763.9,209.6 L764.6,209.9 L765.2,210.4 L765.8,210.8 L766.5,211.3 L767.1,211.9 L767.7,212.6 L768.3,213.3 L769.0,214.0 L769.5,213.4 L770.1,212.9 L770.6,212.4 L771.2,212.0 L771.7,211.6 L772.3,211.2 L772.8,210.9 L773.4,210.6 L773.9,210.4 L774.5,210.2 L775.0,210.1 L775.6,210.0 L776.1,209.9 L776.7,209.9 L777.2,209.9 L777.8,210.0 L778.3,210.1 L778.9,210.2 L779.4,210.4 L780.0,210.6 L780.5,210.9 L781.1,211.2 L781.6,211.6 L782.2,212.0 L782.7,212.4 L783.3,212.9 L783.8,213.4 L784.4,214.0 L790.4,207.0 L900.0,207.0"/>
+    </svg>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!--
+    To add a lab to a unit that already exists, copy the whole <article class="lab"> ... </article> block
+    and change the picture, title, description, tags, topics, and both links.
+    To add a new unit, copy the whole <section class="unit"> ... </section> block.
+  -->
+
+  <section class="unit" aria-labelledby="unit3">
+    <h2 id="unit3">Unit 3 <span>Work, Energy, and Power</span></h2>
+
+    <article class="lab">
+      <div class="lab-art" aria-hidden="true">
+        <svg viewBox="0 0 320 200">
+          <rect width="320" height="200" fill="#181b1e"/>
+          <rect y="172" width="320" height="28" fill="#2a2f33"/>
+          <rect y="172" width="320" height="2" fill="#3d454a"/>
+          <rect x="288" y="56" width="4" height="116" fill="#8e979d"/>
+          <rect x="270" y="168" width="40" height="4" fill="#8e979d"/>
+          <line x1="26" y1="168" x2="122" y2="168" stroke="#9ba5ab" stroke-width="1.2" stroke-dasharray="4 4"/>
+          <path d="M96 168 A70 70 0 0 0 91.8 144.1" fill="none" stroke="#9ba5ab" stroke-width="1.2"/>
+          <text x="104" y="164" fill="#e6e9eb" font-size="13" font-style="italic" font-family="Atkinson Hyperlegible, system-ui, sans-serif">θ</text>
+          <g transform="translate(26 168) rotate(-20)">
+            <rect x="0" y="0" width="284" height="9" fill="#c2cacf"/>
+            <rect x="0" y="-1" width="284" height="3" fill="#e9edef"/>
+            <g stroke="#56616a" stroke-width="1">
+              <line x1="28" y1="3" x2="28" y2="7"/><line x1="56" y1="3" x2="56" y2="7"/><line x1="84" y1="3" x2="84" y2="7"/>
+              <line x1="112" y1="3" x2="112" y2="7"/><line x1="140" y1="3" x2="140" y2="7"/><line x1="168" y1="3" x2="168" y2="7"/>
+              <line x1="196" y1="3" x2="196" y2="7"/><line x1="224" y1="3" x2="224" y2="7"/><line x1="252" y1="3" x2="252" y2="7"/>
+            </g>
+            <rect x="-7" y="-17" width="7" height="17" fill="#8e979d"/>
+            <rect x="1" y="-12" width="3" height="11" fill="#c9cfd3"/>
+            <rect x="3" y="-8" width="30" height="3" fill="#c9cfd3"/>
+            <path d="M33 -5 H99 V-17 L95 -21 H37 L33 -17 Z" fill="#c4222b"/>
+            <rect x="33" y="-8" width="66" height="3" fill="#8a141b"/>
+            <circle cx="45" cy="-3.5" r="4" fill="#121416"/>
+            <circle cx="87" cy="-3.5" r="4" fill="#121416"/>
+          </g>
+        </svg>
+      </div>
+      <div class="lab-body">
+        <h3><a href="Unit-3-Energy/spring-launched-cart.html">Spring-launched cart on a ramp</a></h3>
+        <p>Launch a spring-loaded cart up a ramp at different angles. Read how far the cart travels from a position–time graph, then use a linearized graph to find the spring constant of the cart’s plunger.</p>
+        <ul class="lab-meta">
+          <li>Video walkthrough</li>
+          <li>Data collection simulation</li>
+          <li>Two-page lab report</li>
+        </ul>
+        <p class="topics"><b>Topics:</b> spring potential energy, gravitational potential energy, conservation of energy, linearization</p>
+        <a class="open" href="Unit-3-Energy/spring-launched-cart.html">Open the lab</a>
+      </div>
+    </article>
+  </section>
+
+  <p class="more">More labs will be added during the year.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Created by Alex Iakovlev for AP Physics 1.</p>
+    <p>Free to use and share under the MIT License.</p>
+  </div>
+</footer>
+
+</body>
+</html>
