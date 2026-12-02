@@ -1,0 +1,1 @@
+Temporary file to test write access from the Claude GitHub connector. Safe to delete.
