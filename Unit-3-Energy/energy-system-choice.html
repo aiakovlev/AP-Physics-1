@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Energy and the Choice of System – Box on a Spring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --surface-2:#f2f5f8; --text:#14202b; --muted:#5b6876; --line:#d5dde5;
+  --k:#1f5fd6; --ug:#14803c; --us:#8a35d8; --tot:#14202b; --w:#d9650b;
+  --ext:#d42a2a; --ext-soft:rgba(212,42,42,.09); --int:#8a96a3;
+  --sys:#0b7a75; --sys-soft:rgba(11,122,117,.08); --on-sys:#ffffff;
+  --earth:#cdbb98; --earth-line:#8c7550; --box:#f2c14e; --box-line:#9a7414; --spring:#3c4a59;
+  --grid:rgba(20,32,43,.06); --grid-strong:rgba(20,32,43,.12); --shade:rgba(138,53,216,.07);
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f151b; --surface:#172028; --surface-2:#1e2932; --text:#e6ecf1; --muted:#9aa8b5; --line:#2c3843;
+    --k:#6aa3ff; --ug:#4fd17e; --us:#c38cff; --tot:#e6ecf1; --w:#ff9a4d;
+    --ext:#ff6b6b; --ext-soft:rgba(255,107,107,.13); --int:#7d8b98;
+    --sys:#38d0c6; --sys-soft:rgba(56,208,198,.10); --on-sys:#062a28;
+    --earth:#4a3f2f; --earth-line:#9a8461; --box:#dcaa3c; --box-line:#f2c14e; --spring:#b3c2d1;
+    --grid:rgba(230,236,241,.05); --grid-strong:rgba(230,236,241,.11); --shade:rgba(195,140,255,.09);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f151b; --surface:#172028; --surface-2:#1e2932; --text:#e6ecf1; --muted:#9aa8b5; --line:#2c3843;
+  --k:#6aa3ff; --ug:#4fd17e; --us:#c38cff; --tot:#e6ecf1; --w:#ff9a4d;
+  --ext:#ff6b6b; --ext-soft:rgba(255,107,107,.13); --int:#7d8b98;
+  --sys:#38d0c6; --sys-soft:rgba(56,208,198,.10); --on-sys:#062a28;
+  --earth:#4a3f2f; --earth-line:#9a8461; --box:#dcaa3c; --box-line:#f2c14e; --spring:#b3c2d1;
+  --grid:rgba(230,236,241,.05); --grid-strong:rgba(230,236,241,.11); --shade:rgba(195,140,255,.09);
+  color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.45; -webkit-font-smoothing:antialiased;
+}
+.num, output, .eq-row.num, .eq-row.res, .stat .val, .pred dd{
+  font-family:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+:focus-visible{outline:2px solid var(--sys); outline-offset:2px}
+.wrap{max-width:1240px; margin:0 auto; padding:18px clamp(12px,3vw,28px) 40px}
+
+header h1{font-size:clamp(1.35rem,2.6vw,1.85rem); line-height:1.15; margin:0 0 6px; font-weight:700; letter-spacing:-.01em}
+header p{margin:0; color:var(--muted); max-width:72ch; font-size:.98rem}
+
+.picker-head{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin:18px 0 8px}
+.picker-head h2{font-size:1.02rem; margin:0; font-weight:700}
+.picker-head span{font-size:.88rem; color:var(--muted)}
+.picker{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+.sysbtn{
+  appearance:none; font:inherit; color:inherit; text-align:left; cursor:pointer;
+  background:var(--surface); border:1.5px solid var(--line); border-radius:12px;
+  padding:10px 12px; display:flex; flex-direction:column; gap:6px;
+}
+.sysbtn:hover{border-color:var(--sys)}
+.sysbtn[aria-pressed="true"]{border:1.5px dashed var(--sys); background:var(--sys-soft); box-shadow:inset 0 0 0 1px var(--sys)}
+.sysbtn .name{font-weight:700; font-size:.98rem}
+.sysbtn .parts{display:flex; gap:4px; flex-wrap:wrap}
+.part{font-size:.74rem; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
+.part.in{background:var(--sys); border-color:var(--sys); color:var(--on-sys); font-weight:600}
+.part.out{text-decoration:line-through; opacity:.75}
+.sysbtn .tag{font-size:.8rem; color:var(--muted)}
+.keyidea{margin:10px 0 0; font-size:.92rem; color:var(--muted); max-width:95ch}
+
+.main{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:16px; margin-top:16px}
+.lower{display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:16px; margin-top:16px}
+@media (max-width:880px){ .main,.lower{grid-template-columns:1fr} }
+@media (max-width:600px){ .picker{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px}
+.panel h2{font-size:1.02rem; margin:0 0 8px; font-weight:700}
+canvas{display:block; width:100%}
+#scene{height:520px; border-radius:10px}
+#bars{height:310px}
+#graph{height:230px}
+@media (max-width:880px){ #scene{height:420px} #bars{height:290px} }
+
+.stats{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:8px}
+.stat{background:var(--surface-2); border-radius:8px; padding:6px 8px; min-width:0}
+.stat .lab{font-size:.74rem; color:var(--muted)}
+.stat .val{font-size:.95rem; white-space:nowrap}
+.timeline{margin-top:10px}
+.timeline label{font-size:.8rem; color:var(--muted)}
+.timeline input{width:100%; accent-color:var(--sys); margin:2px 0 0}
+.transport{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px}
+.btn{
+  appearance:none; font:inherit; font-size:.9rem; color:var(--text); cursor:pointer;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:6px 12px; min-height:36px;
+}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--sys); border-color:var(--sys); color:var(--on-sys); font-weight:700; min-width:88px}
+.speed{margin-left:auto; font-size:.86rem; color:var(--muted); display:flex; align-items:center; gap:6px}
+select{font:inherit; font-size:.9rem; color:var(--text); background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:6px 8px}
+select:disabled{opacity:.5}
+.jumps{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; font-size:.86rem; color:var(--muted)}
+.jumps .btn{font-size:.84rem; padding:4px 10px; min-height:32px}
+
+.note{font-size:.8rem; color:var(--muted); margin:6px 0 0}
+.eq{margin-top:10px; background:var(--surface-2); border-radius:10px; padding:10px 12px; overflow-x:auto}
+.eq .cap{font-size:.82rem; color:var(--muted); margin-bottom:2px}
+.eq-row{white-space:nowrap; font-size:1.02rem; line-height:1.75}
+.eq-row.num{font-size:.94rem}
+.eq-row.res{font-size:.94rem; font-weight:600}
+.v i{font-weight:600}
+.k{color:var(--k)} .ug{color:var(--ug)} .us{color:var(--us)} .w{color:var(--w)}
+.explain{margin-top:12px}
+.explain h3{font-size:1rem; margin:0 0 4px}
+.explain p{margin:0 0 10px; font-size:.94rem; max-width:75ch}
+.forces{display:grid; gap:6px; font-size:.9rem}
+.chip{display:inline-block; font-size:.76rem; font-weight:600; padding:1px 8px; border-radius:999px; margin-right:6px}
+.chip.int{background:var(--surface-2); color:var(--muted); border:1px solid var(--line)}
+.chip.ext{background:var(--ext-soft); color:var(--ext); border:1px solid var(--ext)}
+
+.legend{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.84rem; margin-top:6px}
+.legend > span{display:inline-flex; align-items:center; gap:6px}
+.legend .sw{width:18px; height:3px; border-radius:2px; display:inline-block}
+.legend .sw.thick{height:5px}
+.legend .sw.dash{background:repeating-linear-gradient(90deg,var(--w) 0 5px,transparent 5px 8px)}
+.legend .off{opacity:.35; text-decoration:line-through}
+
+.param{display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center; margin-bottom:12px}
+.param label{font-size:.92rem}
+.param input[type=range]{grid-column:1/-1; width:100%; accent-color:var(--sys)}
+.param select{grid-column:1/-1}
+.param output{font-size:.92rem}
+.hint{grid-column:1/-1; font-size:.8rem; color:var(--muted)}
+.warn{font-size:.84rem; color:var(--ext); margin:0 0 10px}
+.pred{display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:.9rem; margin:4px 0 12px; background:var(--surface-2); padding:9px 11px; border-radius:10px}
+.pred dt{color:var(--muted)}
+.pred dd{margin:0}
+.fine{font-size:.8rem; color:var(--muted); margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Energy and the choice of system</h1>
+    <p>A box is dropped onto a vertical spring and bounces up and down. The motion never changes. Change the system and see how the same motion is described with potential energy or with work done by external forces. AP Physics 1, g = 10 m/s².</p>
+  </header>
+
+  <div class="picker-head">
+    <h2>Choose the system</h2>
+    <span>Objects in the system are inside the dashed outline.</span>
+  </div>
+  <div class="picker" role="group" aria-label="Choose the system">
+    <button class="sysbtn" data-sys="bse" aria-pressed="true">
+      <span class="name">Box + spring + Earth</span>
+      <span class="parts"><span class="part in">box</span><span class="part in">spring</span><span class="part in">Earth</span></span>
+      <span class="tag">No external work</span>
+    </button>
+    <button class="sysbtn" data-sys="bs" aria-pressed="false">
+      <span class="name">Box + spring</span>
+      <span class="parts"><span class="part in">box</span><span class="part in">spring</span><span class="part out">Earth</span></span>
+      <span class="tag">Gravity does external work</span>
+    </button>
+    <button class="sysbtn" data-sys="be" aria-pressed="false">
+      <span class="name">Box + Earth</span>
+      <span class="parts"><span class="part in">box</span><span class="part out">spring</span><span class="part in">Earth</span></span>
+      <span class="tag">Spring does external work</span>
+    </button>
+    <button class="sysbtn" data-sys="b" aria-pressed="false">
+      <span class="name">Box only</span>
+      <span class="parts"><span class="part in">box</span><span class="part out">spring</span><span class="part out">Earth</span></span>
+      <span class="tag">Both forces do external work</span>
+    </button>
+  </div>
+  <p class="keyidea">An interaction between two objects inside the system is counted as potential energy. An interaction with an object outside the system is counted as work done by an external force.</p>
+
+  <div class="main">
+    <section class="panel" aria-label="Simulation">
+      <canvas id="scene" aria-label="Animation of a box bouncing on a spring"></canvas>
+      <div class="stats">
+        <div class="stat"><div class="lab">time, <i>t</i></div><div class="val" id="st-t">0.00 s</div></div>
+        <div class="stat"><div class="lab">height, <i>y</i></div><div class="val" id="st-y">0.00 m</div></div>
+        <div class="stat"><div class="lab">velocity, <i>v</i> (+ up)</div><div class="val" id="st-v">0.00 m/s</div></div>
+        <div class="stat"><div class="lab">compression, <i>x</i></div><div class="val" id="st-x">0.00 m</div></div>
+      </div>
+      <div class="timeline">
+        <label for="scrub">One bounce (drag to move through it)</label>
+        <input type="range" id="scrub" min="0" max="1000" step="1" value="0">
+      </div>
+      <div class="transport">
+        <button class="btn" id="btn-back" title="Step back">◂ Step</button>
+        <button class="btn primary" id="btn-play">Pause</button>
+        <button class="btn" id="btn-fwd" title="Step forward">Step ▸</button>
+        <label class="speed">Speed
+          <select id="speed">
+            <option value="0.1">0.1×</option>
+            <option value="0.25" selected>0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1">1× (real time)</option>
+          </select>
+        </label>
+      </div>
+      <div class="jumps">
+        <span>Jump to:</span>
+        <button class="btn" data-jump="release">Release</button>
+        <button class="btn" data-jump="touch">Touches spring</button>
+        <button class="btn" data-jump="vmax">Maximum speed</button>
+        <button class="btn" data-jump="xmax">Maximum compression</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Energy bar chart">
+      <h2>Energy bar chart</h2>
+      <canvas id="bars" aria-label="Energy bar chart: initial energy, work by external forces, and energy now"></canvas>
+      <p class="note">“n/a” under <i>U</i> means that energy is not part of this system. “n/a” under <i>W</i> means that force is internal, so it is already counted as potential energy. The dashed line shows the initial total energy.</p>
+      <div class="eq" id="eq"></div>
+      <div class="explain">
+        <h3 id="ex-title"></h3>
+        <p id="ex-text"></p>
+        <div class="forces">
+          <div><span class="chip int">internal</span><span id="ex-int"></span></div>
+          <div><span class="chip ext">external, does work</span><span id="ex-ext"></span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="lower">
+    <section class="panel" aria-label="Energy versus time graph">
+      <h2>Energy vs. time for one bounce</h2>
+      <canvas id="graph" aria-label="Graph of the system's energies versus time"></canvas>
+      <div class="legend" id="legend">
+        <span data-l="K"><span class="sw" style="background:var(--k)"></span><i>K</i></span>
+        <span data-l="Ug"><span class="sw" style="background:var(--ug)"></span><span><i>U</i><sub>g</sub></span></span>
+        <span data-l="Us"><span class="sw" style="background:var(--us)"></span><span><i>U</i><sub>s</sub></span></span>
+        <span data-l="E"><span class="sw thick" style="background:var(--tot)"></span><span><i>E</i> (total of the system)</span></span>
+        <span data-l="W"><span class="sw dash"></span><span><i>W</i><sub>ext</sub> (work by external forces since release)</span></span>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Settings">
+      <h2>Settings</h2>
+      <div class="param">
+        <label for="m">Mass of the box, <i>m</i></label><output id="m-out">2.0 kg</output>
+        <input type="range" id="m" min="0.5" max="4" step="0.5" value="2">
+      </div>
+      <div class="param">
+        <label for="k">Spring constant, <i>k</i></label><output id="k-out">400 N/m</output>
+        <input type="range" id="k" min="100" max="1000" step="50" value="400">
+      </div>
+      <div class="param">
+        <label for="h">Drop height above the relaxed spring, <i>h</i></label><output id="h-out">1.0 m</output>
+        <input type="range" id="h" min="0" max="1.5" step="0.1" value="1">
+      </div>
+      <p class="warn" id="clamp" hidden></p>
+      <div class="param">
+        <label for="ref">Zero of <i>U</i><sub>g</sub></label>
+        <select id="ref">
+          <option value="floor" selected>Floor</option>
+          <option value="spring">Top of the relaxed spring</option>
+          <option value="lowest">Lowest point of the box</option>
+        </select>
+        <span class="hint" id="ref-hint">Moving the zero shifts every <i>U</i><sub>g</sub> value by the same amount. Changes in <i>U</i><sub>g</sub> stay the same.</span>
+      </div>
+      <dl class="pred">
+        <dt>Speed when it touches the spring</dt><dd id="p-v1"></dd>
+        <dt>Maximum speed</dt><dd id="p-vmax"></dd>
+        <dt>Maximum compression</dt><dd id="p-xmax"></dd>
+        <dt>Time for one bounce</dt><dd id="p-T"></dd>
+      </dl>
+      <p class="fine">The relaxed spring is 1.0 m tall. Heights are measured from the floor to the bottom of the box. There is no friction or air resistance, and the spring is massless.</p>
+      <p class="fine">Use the keyboard space bar to play or pause.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const g = 10;        // m/s^2
+const L0 = 1.0;      // relaxed spring length (m)
+const BOX = 0.3;     // box height for drawing (m)
+const XLIM = 0.85;   // largest compression allowed (m)
+const HMAX = 1.5;    // largest drop height on the slider (m)
+const SANS = '"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const MONO = '"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+
+const SYSTEMS = {
+  bse:{earth:true,  spring:true},
+  bs: {earth:false, spring:true},
+  be: {earth:true,  spring:false},
+  b:  {earth:false, spring:false}
+};
+
+const EXPL = {
+  bse:{
+    title:'Box + spring + Earth: no external work',
+    text:'All three interacting objects are inside the system. The gravitational force and the spring force are internal forces, so we account for them as potential energy, <i>U</i><sub>g</sub> and <i>U</i><sub>s</sub>. No external force does work on the system, so <i>W</i><sub>ext</sub> = 0 and the total energy <i>E</i> stays constant. Energy only changes form: as the box falls, <i>U</i><sub>g</sub> becomes <i>K</i>. As the spring compresses, <i>K</i> and <i>U</i><sub>g</sub> become <i>U</i><sub>s</sub>. Then the process runs in reverse.',
+    internal:'gravitational force (Earth on box), spring force (spring on box)',
+    external:'none'
+  },
+  bs:{
+    title:'Box + spring: Earth is outside the system',
+    text:'Gravitational potential energy belongs to a system that contains both the box and Earth. Earth is outside this system, so the system has no <i>U</i><sub>g</sub>. Instead, the gravitational force is an external force that does work on the box. While the box moves down, gravity does positive work and the energy of the system increases. While the box moves up, gravity does negative work and the energy of the system decreases again. The floor also pushes on the bottom of the spring, but that point does not move, so this force does no work.',
+    internal:'spring force (spring on box)',
+    external:'gravitational force (Earth on box), <i>W</i><sub>g</sub> = <i>mg</i>(<i>y</i><sub>0</sub> − <i>y</i>)'
+  },
+  be:{
+    title:'Box + Earth: the spring is outside the system',
+    text:'Elastic potential energy belongs to the spring, and the spring is outside this system, so the system has no <i>U</i><sub>s</sub>. The spring force on the box is an external force. While the spring is being compressed, it does negative work on the box and takes energy out of the system. While the spring expands, it does positive work and returns that energy. When the box leaves the spring, the total work done by the spring is zero again.',
+    internal:'gravitational force (Earth on box)',
+    external:'spring force (spring on box), <i>W</i><sub>s</sub> = −½<i>kx</i><sup>2</sup>'
+  },
+  b:{
+    title:'Box only: a single object',
+    text:'A single object can only have kinetic energy, because potential energy belongs to a system of interacting objects. Both forces on the box are external, and both do work. The change in kinetic energy equals the total work done on the box: Δ<i>K</i> = <i>W</i><sub>g</sub> + <i>W</i><sub>s</sub>. This is the work–energy theorem.',
+    internal:'none',
+    external:'gravitational force (Earth on box) and spring force (spring on box)'
+  }
+};
+
+const P = {m:2, k:400, Hwant:1.0, ref:'floor', sys:'bse', speed:0.25};
+let D = null;
+let t = 0, playing = true, last = null, dirty = true;
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduceMotion) playing = false;
+
+const $ = id => document.getElementById(id);
+const sceneCv = $('scene'), barsCv = $('bars'), graphCv = $('graph');
+
+/* ---------- colors from CSS tokens ---------- */
+let C = {};
+function readColors(){
+  const cs = getComputedStyle(document.documentElement);
+  const keys = ['bg','surface','surface-2','text','muted','line','k','ug','us','tot','w','ext','int','sys','sys-soft','earth','earth-line','box','box-line','spring','grid','grid-strong','shade'];
+  const o = {};
+  keys.forEach(k => { o[k] = cs.getPropertyValue('--' + k).trim(); });
+  C = o;
+}
+
+/* ---------- physics (exact, piecewise) ---------- */
+function derive(){
+  const m = P.m, k = P.k;
+  const Hmax = Math.max(0, k*XLIM*XLIM/(2*m*g) - XLIM);
+  const Hcap = Math.floor(Hmax*10 + 1e-9)/10;
+  const H = Math.min(P.Hwant, Hcap);
+  const clamped = H < P.Hwant - 1e-9;
+  const y0 = L0 + H;
+  const v1 = Math.sqrt(2*g*H);
+  const t1 = v1/g;
+  const w = Math.sqrt(k/m);
+  const u0 = m*g/k;
+  const A = Math.sqrt(u0*u0 + (v1/w)*(v1/w));
+  const phi = Math.atan2(v1/w, u0);
+  const t2 = (2*Math.PI - 2*phi)/w;
+  const T = 2*t1 + t2;
+  const xmax = u0 + A;
+  const yeq = L0 - u0;
+  const yref = P.ref === 'floor' ? 0 : P.ref === 'spring' ? L0 : L0 - xmax;
+  D = {Hcap, clamped, H, y0, v1, t1, w, u0, A, phi, t2, T, xmax, yeq, yref, vmax:A*w};
+  D.tTouch = t1;
+  D.tVmax = t1 + (Math.PI/2 - phi)/w;
+  D.tXmax = t1 + (Math.PI - phi)/w;
+  D.Fmax = Math.max(m*g, k*xmax);
+
+  // Sample one bounce. The scale covers every system, so bars keep the same scale when the system changes.
+  const N = 600;
+  const S = {t:[], K:[], Ug:[], Us:[], Wg:[], Ws:[]};
+  const ei = initial();
+  let lo = Math.min(0, ei.Ug), hi = Math.max(0, ei.Ug);
+  for (let i = 0; i <= N; i++){
+    const tt = T*i/N;
+    const e = energies(stateAt(tt));
+    S.t.push(tt); S.K.push(e.K); S.Ug.push(e.Ug); S.Us.push(e.Us); S.Wg.push(e.Wg); S.Ws.push(e.Ws);
+    const vals = [e.K, e.Ug, e.Us, e.Wg, e.Ws, e.K+e.Ug+e.Us, e.K+e.Us, e.K+e.Ug];
+    for (const v of vals){ if (v < lo) lo = v; if (v > hi) hi = v; }
+  }
+  const span = (hi - lo) || 1;
+  hi += span*0.14;
+  if (lo < 0) lo -= span*0.1;
+  D.lo = lo; D.hi = hi; D.samp = S;
+}
+
+function stateAt(time){
+  const T = D.T;
+  const tt = ((time % T) + T) % T;
+  let y, v;
+  if (tt < D.t1){
+    y = D.y0 - 0.5*g*tt*tt; v = -g*tt;
+  } else if (tt < D.t1 + D.t2){
+    const a = D.w*(tt - D.t1) + D.phi;
+    y = D.yeq + D.A*Math.cos(a); v = -D.A*D.w*Math.sin(a);
+  } else {
+    const tau = tt - D.t1 - D.t2;
+    y = L0 + D.v1*tau - 0.5*g*tau*tau; v = D.v1 - g*tau;
+  }
+  return {tt, y, v, x: Math.max(0, L0 - y)};
+}
+
+function energies(s){
+  const m = P.m, k = P.k;
+  return {
+    K: 0.5*m*s.v*s.v,
+    Ug: m*g*(s.y - D.yref),
+    Us: 0.5*k*s.x*s.x,
+    Wg: m*g*(D.y0 - s.y),     // work by gravity since release
+    Ws: -0.5*k*s.x*s.x        // work by spring on box since release
+  };
+}
+function initial(){ return {K:0, Ug:P.m*g*(D.y0 - D.yref), Us:0}; }
+function totals(e, S){
+  return {
+    E: e.K + (S.earth ? e.Ug : 0) + (S.spring ? e.Us : 0),
+    W: (S.earth ? 0 : e.Wg) + (S.spring ? 0 : e.Ws)
+  };
+}
+
+/* ---------- helpers ---------- */
+function fit(c){
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight;
+  const W = Math.round(w*dpr), H = Math.round(h*dpr);
+  if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx, w, h};
+}
+function clean(v){ const r = Math.round(v*10)/10; return Math.abs(r) < 0.05 ? 0 : r; }
+function fmt1(v){ return clean(v).toFixed(1).replace('-', '−'); }
+function fmtSigned(v, d){ const r = Number(v.toFixed(d)); if (r === 0) return (0).toFixed(d); return (r > 0 ? '+' : '−') + Math.abs(r).toFixed(d); }
+function term(v){ const r = clean(v); return r < 0 ? '(−' + Math.abs(r).toFixed(1) + ')' : r.toFixed(1); }
+function niceStep(raw){
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const f = raw/p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10)*p;
+}
+function fmtTick(v, step){
+  const d = step < 1 ? (step < 0.1 ? 2 : 1) : 0;
+  const r = Math.abs(v) < step*1e-6 ? 0 : v;
+  return r.toFixed(d).replace('-', '−');
+}
+function line(ctx, x1, y1, x2, y2){ ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function rrect(ctx, x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function drawSub(ctx, main, sub, x, y, size, color, align){
+  ctx.save();
+  const fMain = `italic 600 ${size}px ${SANS}`;
+  const fSub = `600 ${Math.round(size*0.7)}px ${SANS}`;
+  ctx.font = fMain; const wm = ctx.measureText(main).width;
+  ctx.font = fSub; const ws = sub ? ctx.measureText(sub).width + 1 : 0;
+  const total = wm + ws;
+  const x0 = align === 'center' ? x - total/2 : align === 'right' ? x - total : x;
+  ctx.fillStyle = color; ctx.textAlign = 'left';
+  ctx.font = fMain; ctx.fillText(main, x0, y);
+  if (sub){ ctx.font = fSub; ctx.fillText(sub, x0 + wm + 1, y + size*0.3); }
+  ctx.restore();
+  return total;
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw){
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 10;
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw || 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x2 - Math.cos(ang)*hl*0.7, y2 - Math.sin(ang)*hl*0.7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl*Math.cos(ang - 0.42), y2 - hl*Math.sin(ang - 0.42));
+  ctx.lineTo(x2 - hl*Math.cos(ang + 0.42), y2 - hl*Math.sin(ang + 0.42));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawSpring(ctx, cx, yb, yt, wdt, color){
+  ctx.save();
+  ctx.fillStyle = color; ctx.strokeStyle = color;
+  ctx.fillRect(cx - wdt/2 - 6, yb - 5, wdt + 12, 5);   // base plate
+  ctx.fillRect(cx - wdt/2 - 6, yt, wdt + 12, 5);       // top plate
+  const a = yb - 5, b = yt + 5;
+  const lead = Math.min(6, (a - b)*0.1);
+  const n = 12;
+  const span = (a - lead) - (b + lead);
+  ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx, a); ctx.lineTo(cx, a - lead);
+  for (let i = 0; i < n; i++){
+    const yy = (a - lead) - span*(i + 0.5)/n;
+    ctx.lineTo(cx + (i % 2 ? -1 : 1)*wdt/2, yy);
+  }
+  ctx.lineTo(cx, b + lead); ctx.lineTo(cx, b); ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- scene ---------- */
+function drawScene(s, S){
+  const {ctx, w:W, h:Hc} = fit(sceneCv);
+  ctx.clearRect(0, 0, W, Hc);
+
+  const earthH = Math.max(42, Math.round(Hc*0.11));
+  const floorY = Hc - earthH;
+  const topPad = 24;
+  const yTopW = L0 + HMAX + BOX + 0.1;
+  const ppm = (floorY - topPad)/yTopW;
+  const Y = y => floorY - y*ppm;
+  const rulerX = 40;
+  const cx = Math.round(rulerX + (W - rulerX)*0.46);
+  const bh = BOX*ppm;
+  const bw = Math.max(56, bh*1.8);
+  const coilW = Math.max(26, bw*0.55);
+
+  // graph-paper grid, 0.1 m
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= Math.floor(yTopW*10); i++){
+    ctx.strokeStyle = i % 5 === 0 ? C['grid-strong'] : C.grid;
+    line(ctx, rulerX, Y(i/10), W, Y(i/10));
+  }
+  for (let xpx = rulerX, j = 0; xpx <= W; xpx += ppm/10, j++){
+    ctx.strokeStyle = j % 5 === 0 ? C['grid-strong'] : C.grid;
+    line(ctx, xpx, topPad - 6, xpx, floorY);
+  }
+
+  // Earth
+  ctx.save();
+  if (!S.earth) ctx.globalAlpha = 0.4;
+  ctx.fillStyle = C.earth; ctx.fillRect(0, floorY, W, Hc - floorY);
+  ctx.strokeStyle = C['earth-line']; ctx.lineWidth = 2; line(ctx, 0, floorY, W, floorY);
+  ctx.restore();
+  ctx.font = `700 14px ${SANS}`; ctx.textAlign = 'left';
+  ctx.fillStyle = S.earth ? C.text : C.muted;
+  ctx.fillText('Earth', rulerX + 16, floorY + earthH/2 + 5);
+  if (!S.earth){
+    const wE = ctx.measureText('Earth').width;
+    ctx.font = `400 12px ${SANS}`;
+    ctx.fillText('(outside the system)', rulerX + 16 + wE + 8, floorY + earthH/2 + 5);
+  }
+
+  // ruler
+  ctx.strokeStyle = C.muted; ctx.fillStyle = C.muted; ctx.lineWidth = 1;
+  line(ctx, rulerX, floorY, rulerX, Y(yTopW - 0.05));
+  ctx.font = `11px ${MONO}`; ctx.textAlign = 'right';
+  for (let i = 0; i <= Math.floor((yTopW - 0.05)*10); i++){
+    const py = Y(i/10), major = i % 5 === 0;
+    line(ctx, rulerX - (major ? 8 : 4), py, rulerX, py);
+    if (major) ctx.fillText((i/10).toFixed(1), rulerX - 10, py + 4);
+  }
+  ctx.textAlign = 'left'; ctx.font = `600 12px ${SANS}`;
+  ctx.fillText('y (m)', 4, 14);
+
+  // reference lines
+  ctx.font = `12px ${SANS}`;
+  const yRel = Y(D.y0), ySpr = Y(L0);
+  ctx.save();
+  ctx.strokeStyle = C.muted; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.2;
+  line(ctx, rulerX + 2, yRel, W - 4, yRel);
+  ctx.setLineDash([2, 4]);
+  line(ctx, rulerX + 2, ySpr, W - 4, ySpr);
+  ctx.restore();
+  ctx.fillStyle = C.muted;
+  if (Math.abs(yRel - ySpr) > 15) ctx.fillText('release height', rulerX + 6, yRel - 5);
+  ctx.fillText('relaxed spring', rulerX + 6, ySpr - 5);
+
+  if (S.earth){
+    const yr = Y(D.yref);
+    ctx.save();
+    ctx.strokeStyle = C.ug; ctx.setLineDash([8, 4]); ctx.lineWidth = 2;
+    line(ctx, rulerX + 2, yr, W - 4, yr);
+    ctx.restore();
+    const lw = drawSub(ctx, 'U', 'g', 0, -100, 13, C.ug, 'left');
+    ctx.font = `600 13px ${SANS}`;
+    const w0 = ctx.measureText(' = 0').width;
+    const xL = W - 8 - lw - w0;
+    drawSub(ctx, 'U', 'g', xL, yr - 6, 13, C.ug, 'left');
+    ctx.fillStyle = C.ug; ctx.textAlign = 'left';
+    ctx.fillText(' = 0', xL + lw, yr - 6);
+  }
+
+  // spring
+  const yTop = Math.min(s.y, L0);
+  ctx.save();
+  if (!S.spring) ctx.globalAlpha = 0.4;
+  drawSpring(ctx, cx, floorY, Y(yTop), coilW, C.spring);
+  ctx.restore();
+
+  // spring label (left of the spring, low)
+  ctx.textAlign = 'right';
+  const sLabX = cx - coilW/2 - 14;
+  const sLabY = Y(yTop*0.35);
+  ctx.font = `700 13px ${SANS}`; ctx.fillStyle = S.spring ? C.text : C.muted;
+  ctx.fillText('spring', sLabX, sLabY);
+  if (!S.spring){ ctx.font = `400 12px ${SANS}`; ctx.fillText('(outside)', sLabX, sLabY + 15); }
+
+  // compression dimension
+  if (s.x > 0.005){
+    const xd = cx - bw/2 - 22;   // left of the box and its outline
+    const ya = Y(L0), yb2 = Y(yTop);
+    ctx.save();
+    ctx.strokeStyle = C.us; ctx.fillStyle = C.us; ctx.lineWidth = 1.5;
+    line(ctx, xd - 5, ya, xd + 5, ya);
+    line(ctx, xd - 5, yb2, xd + 5, yb2);
+    line(ctx, xd, ya, xd, yb2);
+    ctx.restore();
+    if (yb2 - ya > 12){
+      ctx.font = `italic 600 13px ${SANS}`; ctx.fillStyle = C.us; ctx.textAlign = 'right';
+      ctx.fillText('x', xd - 6, (ya + yb2)/2 + 5);
+    }
+  }
+
+  // box
+  const bx = cx - bw/2, by = Y(s.y) - bh;
+  ctx.save();
+  rrect(ctx, bx, by, bw, bh, 4);
+  ctx.fillStyle = C.box; ctx.fill();
+  ctx.strokeStyle = C['box-line']; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#2a1f00'; ctx.textAlign = 'center';
+  ctx.font = `700 ${Math.max(11, Math.min(14, bh*0.42))}px ${SANS}`;
+  ctx.fillText('box', cx, by + bh/2 + 4);
+
+  // forces on the box
+  const ax = cx + bw/2 + 22, ay = by + bh/2;
+  const maxPx = Math.min(1.0*ppm, 120);
+  const pxN = maxPx/D.Fmax;
+  const Fg = P.m*g, Fs = P.k*s.x;
+  const cG = S.earth ? C.int : C.ext;
+  const cS = S.spring ? C.int : C.ext;
+  const lenG = Math.max(16, Fg*pxN);
+  arrow(ctx, ax, ay, ax, ay + lenG, cG, 3);
+  drawSub(ctx, 'F', 'g', ax + 8, ay + lenG - 2, 14, cG, 'left');
+  ctx.font = `600 11px ${SANS}`; ctx.fillStyle = cG; ctx.textAlign = 'left';
+  ctx.fillText(S.earth ? 'internal' : 'external', ax + 8, ay + lenG + 16);
+  if (Fs > 0.01){
+    const lenS = Math.max(16, Fs*pxN);
+    arrow(ctx, ax, ay, ax, ay - lenS, cS, 3);
+    drawSub(ctx, 'F', 's', ax + 8, ay - lenS + 12, 14, cS, 'left');
+    ctx.font = `600 11px ${SANS}`; ctx.fillStyle = cS; ctx.textAlign = 'left';
+    ctx.fillText(S.spring ? 'internal' : 'external', ax + 8, ay - lenS + 26);
+  }
+  ctx.fillStyle = C.text;
+  ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI*2); ctx.fill();
+
+  // system boundary
+  ctx.save();
+  ctx.strokeStyle = C.sys; ctx.lineWidth = 2.2; ctx.setLineDash([8, 5]);
+  ctx.fillStyle = C.sys; ctx.font = `700 13px ${SANS}`; ctx.textAlign = 'left';
+  const pad = 9;
+  const boxOutline = () => { rrect(ctx, bx - pad, by - pad, bw + 2*pad, bh + 2*pad, 10); ctx.stroke(); };
+  if (P.sys === 'bse'){
+    rrect(ctx, rulerX + 6, 4, W - rulerX - 10, Hc - 8, 12); ctx.stroke();
+    ctx.fillText('system', rulerX + 14, 20);
+  } else if (P.sys === 'bs'){
+    const half = Math.max(bw, coilW + 12)/2 + pad;
+    const top = by - pad;
+    rrect(ctx, cx - half, top, 2*half, floorY - top, 10); ctx.stroke();
+    ctx.fillText('system', cx - half, top - 6);
+  } else if (P.sys === 'be'){
+    boxOutline();
+    ctx.fillText('system', bx - pad, by - pad - 6);
+    rrect(ctx, rulerX + 6, floorY + 5, W - rulerX - 10, Hc - floorY - 9, 10); ctx.stroke();
+  } else {
+    boxOutline();
+    ctx.fillText('system', bx - pad, by - pad - 6);
+  }
+  ctx.restore();
+}
+
+/* ---------- bar chart ---------- */
+function drawBars(e, ei, S){
+  const {ctx, w:W, h:Hc} = fit(barsCv);
+  ctx.clearRect(0, 0, W, Hc);
+  const Ei = ei.K + (S.earth ? ei.Ug : 0) + (S.spring ? ei.Us : 0);
+  const cur = totals(e, S);
+  const padL = 44, padR = 6, padT = 50, padB = 40;
+  const pw = W - padL - padR, ph = Hc - padT - padB;
+  const lo = D.lo, hi = D.hi;
+  const Yv = v => padT + (hi - v)/(hi - lo)*ph;
+  const zeroY = Yv(0);
+
+  // grid + ticks
+  const step = niceStep((hi - lo)/5);
+  ctx.font = `11px ${MONO}`; ctx.textAlign = 'right'; ctx.lineWidth = 1;
+  for (let v = Math.ceil(lo/step - 1e-9)*step; v <= hi + 1e-9; v += step){
+    const y = Yv(v);
+    ctx.strokeStyle = C['grid-strong']; line(ctx, padL, y, W - padR, y);
+    ctx.fillStyle = C.muted; ctx.fillText(fmtTick(v, step), padL - 6, y + 4);
+  }
+  ctx.save();
+  ctx.translate(12, padT + ph/2); ctx.rotate(-Math.PI/2);
+  ctx.textAlign = 'center'; ctx.font = `600 12px ${SANS}`; ctx.fillStyle = C.muted;
+  ctx.fillText('energy (J)', 0, 0);
+  ctx.restore();
+
+  const col = (m, s, v, c, on, tot) => ({m, s, v, c, on, tot});
+  const groups = [
+    {title:'Initial (release)', cols:[
+      col('K', '', ei.K, C.k, true), col('U', 'g', ei.Ug, C.ug, S.earth),
+      col('U', 's', ei.Us, C.us, S.spring), col('E', '', Ei, C.tot, true, true)]},
+    {title:'External work', cols:[
+      col('W', 'g', e.Wg, C.w, !S.earth), col('W', 's', e.Ws, C.w, !S.spring)]},
+    {title:'Now', cols:[
+      col('K', '', e.K, C.k, true), col('U', 'g', e.Ug, C.ug, S.earth),
+      col('U', 's', e.Us, C.us, S.spring), col('E', '', cur.E, C.tot, true, true)]}
+  ];
+  const gapU = 1.1;
+  const unit = pw/(10 + 2*gapU);
+  const barW = Math.min(unit*0.66, 48);
+  const fsLab = unit >= 34 ? 15 : 13;
+  const fsVal = unit >= 40 ? 12 : unit >= 28 ? 10.5 : 9.5;
+  let xc0 = padL;
+
+  groups.forEach((gr, gi) => {
+    const gx0 = xc0;
+    gr.cols.forEach(c => {
+      const xc = xc0 + unit/2;
+      if (c.on){
+        const y1 = Yv(c.v);
+        const top = Math.min(y1, zeroY), hgt = Math.abs(y1 - zeroY);
+        ctx.fillStyle = c.c;
+        ctx.fillRect(xc - barW/2, top, barW, Math.max(hgt, 1.5));
+        ctx.font = `600 ${fsVal}px ${MONO}`; ctx.textAlign = 'center'; ctx.fillStyle = c.c;
+        if (clean(c.v) >= 0) ctx.fillText(fmt1(c.v), xc, top - 5);
+        else ctx.fillText(fmt1(c.v), xc, top + hgt + fsVal + 3);
+      } else {
+        ctx.font = `${fsVal + 0.5}px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = C.muted;
+        ctx.fillText('n/a', xc, zeroY - 6);
+      }
+      drawSub(ctx, c.m, c.s, xc, Hc - padB + 19, fsLab, c.on ? c.c : C.muted, 'center');
+      if (c.tot){
+        ctx.font = `11px ${SANS}`; ctx.textAlign = 'center'; ctx.fillStyle = C.muted;
+        ctx.fillText('total', xc, Hc - padB + 34);
+      }
+      xc0 += unit;
+    });
+    const gx1 = xc0;
+    gr.x0 = gx0; gr.x1 = gx1;
+
+    // group title (one line, or two lines if narrow)
+    const maxW = (gx1 - gx0) + unit*gapU*0.7;
+    ctx.fillStyle = C.text; ctx.textAlign = 'center';
+    ctx.font = `700 13px ${SANS}`;
+    if (ctx.measureText(gr.title).width <= maxW){
+      ctx.fillText(gr.title, (gx0 + gx1)/2, padT - 26);
+    } else {
+      ctx.font = `700 12px ${SANS}`;
+      const sp = gr.title.indexOf(' ');
+      ctx.fillText(gr.title.slice(0, sp), (gx0 + gx1)/2, padT - 34);
+      ctx.fillText(gr.title.slice(sp + 1), (gx0 + gx1)/2, padT - 20);
+    }
+    ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+    line(ctx, gx0 + 3, padT - 12, gx1 - 3, padT - 12);
+
+    if (gi < 2){
+      const ox = gx1 + unit*gapU/2;
+      ctx.save();
+      ctx.strokeStyle = C.line; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+      line(ctx, ox, padT - 4, ox, Hc - padB + 4);
+      ctx.restore();
+      ctx.font = `700 20px ${SANS}`; ctx.fillStyle = C.muted; ctx.textAlign = 'center';
+      ctx.fillStyle = C.surface; ctx.fillRect(ox - 9, padT + 2, 18, 22);
+      ctx.fillStyle = C.muted;
+      ctx.fillText(gi === 0 ? '+' : '=', ox, padT + 19);
+      xc0 += unit*gapU;
+    }
+  });
+
+  // zero line
+  ctx.strokeStyle = C.text; ctx.lineWidth = 1.5;
+  line(ctx, padL, zeroY, W - padR, zeroY);
+
+  // initial total energy reference across "Now"
+  const nowG = groups[2];
+  ctx.save();
+  ctx.strokeStyle = C.tot; ctx.globalAlpha = 0.6; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+  line(ctx, nowG.x0, Yv(Ei), nowG.x1, Yv(Ei));
+  ctx.restore();
+}
+
+/* ---------- energy vs time graph ---------- */
+function drawGraph(s, e, S){
+  const {ctx, w:W, h:Hc} = fit(graphCv);
+  ctx.clearRect(0, 0, W, Hc);
+  const padL = 44, padR = 10, padT = 10, padB = 30;
+  const pw = W - padL - padR, ph = Hc - padT - padB;
+  const lo = D.lo, hi = D.hi, T = D.T;
+  const X = tt => padL + tt/T*pw;
+  const Yv = v => padT + (hi - v)/(hi - lo)*ph;
+
+  // contact region
+  ctx.fillStyle = C.shade;
+  ctx.fillRect(X(D.t1), padT, X(D.t1 + D.t2) - X(D.t1), ph);
+  ctx.fillStyle = C.us; ctx.font = `600 11px ${SANS}`; ctx.textAlign = 'center';
+  ctx.fillText('on the spring', (X(D.t1) + X(D.t1 + D.t2))/2, padT + 13);
+
+  // y grid
+  const step = niceStep((hi - lo)/4);
+  ctx.font = `11px ${MONO}`; ctx.textAlign = 'right'; ctx.lineWidth = 1;
+  for (let v = Math.ceil(lo/step - 1e-9)*step; v <= hi + 1e-9; v += step){
+    const y = Yv(v);
+    ctx.strokeStyle = C['grid-strong']; line(ctx, padL, y, W - padR, y);
+    ctx.fillStyle = C.muted; ctx.fillText(fmtTick(v, step), padL - 6, y + 4);
+  }
+  ctx.save();
+  ctx.translate(12, padT + ph/2); ctx.rotate(-Math.PI/2);
+  ctx.textAlign = 'center'; ctx.font = `600 12px ${SANS}`; ctx.fillStyle = C.muted;
+  ctx.fillText('energy (J)', 0, 0);
+  ctx.restore();
+
+  // x ticks
+  const xs = niceStep(T/5);
+  ctx.textAlign = 'center'; ctx.font = `11px ${MONO}`; ctx.fillStyle = C.muted;
+  for (let v = 0; v <= T + 1e-9; v += xs){
+    ctx.strokeStyle = C.muted; line(ctx, X(v), padT + ph, X(v), padT + ph + 4);
+    ctx.fillText(fmtTick(v, xs), X(v), padT + ph + 16);
+  }
+  ctx.textAlign = 'right'; ctx.font = `600 12px ${SANS}`;
+  ctx.fillText('time (s)', W - padR, Hc - 2);
+
+  // zero line
+  ctx.strokeStyle = C.text; ctx.lineWidth = 1.2;
+  line(ctx, padL, Yv(0), W - padR, Yv(0));
+
+  const sm = D.samp, N = sm.t.length;
+  const plot = (fn, color, lw, dash) => {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round';
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (let i = 0; i < N; i++){
+      const px = X(sm.t[i]), py = Yv(fn(i));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke(); ctx.restore();
+  };
+  const ext = !S.earth || !S.spring;
+  plot(i => sm.K[i], C.k, 2);
+  if (S.earth) plot(i => sm.Ug[i], C.ug, 2);
+  if (S.spring) plot(i => sm.Us[i], C.us, 2);
+  if (ext) plot(i => (S.earth ? 0 : sm.Wg[i]) + (S.spring ? 0 : sm.Ws[i]), C.w, 2.2, [7, 5]);
+  plot(i => sm.K[i] + (S.earth ? sm.Ug[i] : 0) + (S.spring ? sm.Us[i] : 0), C.tot, 3.2);
+
+  // cursor
+  const xNow = X(s.tt);
+  ctx.save();
+  ctx.strokeStyle = C.text; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.5;
+  line(ctx, xNow, padT, xNow, padT + ph);
+  ctx.restore();
+  const cur = totals(e, S);
+  const dots = [[e.K, C.k]];
+  if (S.earth) dots.push([e.Ug, C.ug]);
+  if (S.spring) dots.push([e.Us, C.us]);
+  if (ext) dots.push([cur.W, C.w]);
+  dots.push([cur.E, C.tot]);
+  dots.forEach(([v, c]) => {
+    ctx.fillStyle = c; ctx.strokeStyle = C.surface; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(xNow, Yv(v), 4.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  });
+}
+
+/* ---------- text panels ---------- */
+let lastEq = '';
+function updateText(s, e, ei, S){
+  $('st-t').textContent = s.tt.toFixed(2) + ' s';
+  $('st-y').textContent = s.y.toFixed(2) + ' m';
+  $('st-v').textContent = fmtSigned(s.v, 2) + ' m/s';
+  $('st-x').textContent = s.x.toFixed(2) + ' m';
+
+  const L = [['K', 'i', 'k', ei.K]];
+  if (S.earth) L.push(['U', 'g,i', 'ug', ei.Ug]);
+  if (S.spring) L.push(['U', 's,i', 'us', ei.Us]);
+  if (!S.earth) L.push(['W', 'g', 'w', e.Wg]);
+  if (!S.spring) L.push(['W', 's', 'w', e.Ws]);
+  const R = [['K', '', 'k', e.K]];
+  if (S.earth) R.push(['U', 'g', 'ug', e.Ug]);
+  if (S.spring) R.push(['U', 's', 'us', e.Us]);
+  const sym = q => `<span class="v ${q[2]}"><i>${q[0]}</i>${q[1] ? `<sub>${q[1]}</sub>` : ''}</span>`;
+  const num = q => `<span class="${q[2]}">${term(q[3])}</span>`;
+  const sumL = L.reduce((a, q) => a + q[3], 0), sumR = R.reduce((a, q) => a + q[3], 0);
+  const html =
+    `<div class="cap">Initial energy + work done by external forces = energy now</div>` +
+    `<div class="eq-row">${L.map(sym).join(' + ')} = ${R.map(sym).join(' + ')}</div>` +
+    `<div class="eq-row num">${L.map(num).join(' + ')} = ${R.map(num).join(' + ')}</div>` +
+    `<div class="eq-row res">${fmt1(sumL)} J = ${fmt1(sumR)} J</div>`;
+  if (html !== lastEq){ $('eq').innerHTML = html; lastEq = html; }
+
+  const sc = $('scrub');
+  if (document.activeElement !== sc || playing) sc.value = Math.round(s.tt/D.T*1000);
+}
+
+function updateSystemUI(){
+  const S = SYSTEMS[P.sys];
+  document.querySelectorAll('.sysbtn').forEach(b => b.setAttribute('aria-pressed', b.dataset.sys === P.sys ? 'true' : 'false'));
+  const x = EXPL[P.sys];
+  $('ex-title').textContent = x.title;
+  $('ex-text').innerHTML = x.text;
+  $('ex-int').innerHTML = x.internal;
+  $('ex-ext').innerHTML = x.external;
+  const ext = !S.earth || !S.spring;
+  const set = (key, on) => { const el = document.querySelector(`#legend [data-l="${key}"]`); el.classList.toggle('off', !on); };
+  set('Ug', S.earth); set('Us', S.spring); set('W', ext);
+  $('ref').disabled = !S.earth;
+  $('ref-hint').innerHTML = S.earth
+    ? 'Moving the zero shifts every <i>U</i><sub>g</sub> value by the same amount. Changes in <i>U</i><sub>g</sub> stay the same.'
+    : 'Earth is outside the system, so there is no <i>U</i><sub>g</sub> to set a zero for.';
+}
+
+function updateParamUI(){
+  $('m-out').textContent = P.m.toFixed(1) + ' kg';
+  $('k-out').textContent = P.k + ' N/m';
+  $('h-out').textContent = D.H.toFixed(1) + ' m';
+  $('h').value = D.H;
+  const cl = $('clamp');
+  if (D.clamped){
+    cl.hidden = false;
+    cl.textContent = `With this mass and spring, the drop height is limited to ${D.Hcap.toFixed(1)} m so the box does not reach the floor. Use a stiffer spring or a smaller mass for a higher drop.`;
+  } else cl.hidden = true;
+  $('p-v1').textContent = D.v1.toFixed(2) + ' m/s';
+  $('p-vmax').textContent = `${D.vmax.toFixed(2)} m/s, at x = mg/k = ${D.u0 < 0.1 ? D.u0.toFixed(3) : D.u0.toFixed(2)} m`;
+  $('p-xmax').textContent = D.xmax.toFixed(2) + ' m';
+  $('p-T').textContent = D.T.toFixed(2) + ' s';
+}
+
+function setPlaying(p){
+  playing = p;
+  $('btn-play').textContent = p ? 'Pause' : 'Play';
+  last = null; dirty = true;
+}
+
+/* ---------- render loop ---------- */
+function render(){
+  const S = SYSTEMS[P.sys];
+  const s = stateAt(t), e = energies(s), ei = initial();
+  drawScene(s, S);
+  drawBars(e, ei, S);
+  drawGraph(s, e, S);
+  updateText(s, e, ei, S);
+}
+function frame(ts){
+  if (last === null) last = ts;
+  const dt = Math.min(0.05, (ts - last)/1000);
+  last = ts;
+  if (playing){ t = (t + dt*P.speed) % D.T; dirty = true; }
+  if (dirty){ render(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll('.sysbtn').forEach(b => b.addEventListener('click', () => {
+  P.sys = b.dataset.sys; updateSystemUI(); dirty = true;
+}));
+function paramsChanged(){ derive(); t = 0; updateParamUI(); dirty = true; }
+$('m').addEventListener('input', ev => { P.m = +ev.target.value; paramsChanged(); });
+$('k').addEventListener('input', ev => { P.k = +ev.target.value; paramsChanged(); });
+$('h').addEventListener('input', ev => { P.Hwant = +ev.target.value; paramsChanged(); });
+$('ref').addEventListener('change', ev => {
+  P.ref = ev.target.value;
+  const frac = t/D.T;
+  derive(); t = frac*D.T;   // same motion, keep the moment
+  updateParamUI(); dirty = true;
+});
+$('speed').addEventListener('change', ev => { P.speed = +ev.target.value; });
+$('btn-play').addEventListener('click', () => setPlaying(!playing));
+$('btn-back').addEventListener('click', () => { setPlaying(false); t = ((t - D.T/120) % D.T + D.T) % D.T; dirty = true; });
+$('btn-fwd').addEventListener('click', () => { setPlaying(false); t = (t + D.T/120) % D.T; dirty = true; });
+$('scrub').addEventListener('input', ev => {
+  if (playing) setPlaying(false);
+  t = (+ev.target.value/1000)*D.T*0.99999; dirty = true;
+});
+document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => {
+  setPlaying(false);
+  const j = b.dataset.jump;
+  t = j === 'release' ? 0 : j === 'touch' ? D.tTouch : j === 'vmax' ? D.tVmax : D.tXmax;
+  dirty = true;
+}));
+document.addEventListener('keydown', ev => {
+  if (ev.code !== 'Space') return;
+  const tag = (ev.target.tagName || '').toLowerCase();
+  if (['input', 'select', 'button', 'textarea'].includes(tag)) return;
+  ev.preventDefault(); setPlaying(!playing);
+});
+
+const ro = new ResizeObserver(() => { dirty = true; });
+[sceneCv, barsCv, graphCv].forEach(c => ro.observe(c));
+if (window.matchMedia){
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); dirty = true; });
+}
+new MutationObserver(() => { readColors(); dirty = true; })
+  .observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { dirty = true; });
+
+/* ---------- start ---------- */
+readColors();
+derive();
+updateParamUI();
+updateSystemUI();
+setPlaying(playing);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
