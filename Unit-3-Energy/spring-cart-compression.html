@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spring-launched cart: plunger compression – virtual lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f4f3; --surface:#ffffff; --ink:#1d2327; --ink-soft:#4f5a61; --line:#d4dadd; --line-strong:#a9b3b8;
+  --accent:#c4222b; --accent-hover:#a61b23; --accent-ink:#ffffff; --focus:#2563d9;
+  --scene-bg:#181b1e; --scene-ink:#e6e9eb; --scene-ink-soft:#9ba5ab; --bench-btn:#262b2f; --bench-btn-hover:#30363b; --bench-edge:#454d53;
+  --table:#2a2f33; --table-edge:#3d454a;
+  --track-face:#c2cacf; --track-top:#e9edef; --track-edge:#7d8890; --tick:#56616a;
+  --cart:#c4222b; --cart-shade:#8a141b; --wheel:#121416; --plunger:#c9cfd3; --stand:#8e979d; --rec:#ff4d55;
+  --graph-bg:#ffffff; --grid:#e6eaec; --axis:#39434a; --axis-ink:#4b565d;
+  --pin-bg:#eef06b; --pin-edge:#c4c73a; --pin-ink:#23260b;
+  --tip-bg:#1d2327; --tip-ink:#ffffff; --on-color-light:#ffffff; --on-color-dark:#16191b;
+  --paper:#ffffff; --paper-edge:#cdd4d8;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13171a; --surface:#1b2024; --ink:#e7ebed; --ink-soft:#a8b2b8; --line:#2f373d; --line-strong:#4b555c;
+    --accent:#cf3740; --accent-hover:#de4b53; --accent-ink:#ffffff; --focus:#7ea8ff;
+    --scene-bg:#0e1012; --bench-btn:#20252a; --bench-btn-hover:#2a3036; --bench-edge:#3f474d;
+    --table:#22272b; --table-edge:#353d42;
+    --graph-bg:#1b2024; --grid:#2a3237; --axis:#c3cbd0; --axis-ink:#a9b3b9;
+    --tip-bg:#eef1f2; --tip-ink:#14181b;
+    --paper:#1b2024; --paper-edge:#343d43;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13171a; --surface:#1b2024; --ink:#e7ebed; --ink-soft:#a8b2b8; --line:#2f373d; --line-strong:#4b555c;
+  --accent:#cf3740; --accent-hover:#de4b53; --accent-ink:#ffffff; --focus:#7ea8ff;
+  --scene-bg:#0e1012; --bench-btn:#20252a; --bench-btn-hover:#2a3036; --bench-edge:#3f474d;
+  --table:#22272b; --table-edge:#353d42;
+  --graph-bg:#1b2024; --grid:#2a3237; --axis:#c3cbd0; --axis-ink:#a9b3b9;
+  --tip-bg:#eef1f2; --tip-ink:#14181b;
+  --paper:#1b2024; --paper-edge:#343d43;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top: env(safe-area-inset-top, 0px); height:auto}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size:17px; line-height:1.55;
+}
+img,video{max-width:100%}
+.wrap{max-width:1280px; margin:0 auto; padding:0 clamp(14px,3vw,32px)}
+
+.page-head{padding:clamp(22px,4vw,40px) 0 18px}
+.page-head h1{font-size:clamp(1.7rem,3.4vw,2.35rem); line-height:1.15; margin:0 0 .4em; letter-spacing:-0.01em}
+.page-head p{margin:0; max-width:68ch; color:var(--ink-soft)}
+
+.lab{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:18px; align-items:start}
+@media (max-width:920px){ .lab{grid-template-columns:minmax(0,1fr)} }
+
+/* Apparatus bench */
+.bench{background:var(--scene-bg); color:var(--scene-ink); border-radius:12px; overflow:hidden}
+.scene-wrap{position:relative}
+#scene{display:block; width:100%; aspect-ratio:7/5}
+.bench-body{padding:16px 18px 18px; display:grid; gap:16px}
+.ctl-label{display:block; font-weight:700; margin-bottom:6px}
+.angle-row{display:flex; align-items:center; gap:10px}
+.angle-row input[type=range]{flex:1; min-width:0; accent-color:var(--accent); height:28px}
+.angle-out{font-weight:700; font-size:1.25rem; min-width:3.2ch; text-align:right; font-variant-numeric:tabular-nums}
+.btn{font:inherit; font-size:.95rem; line-height:1.2; padding:.6em 1em; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--ink-soft)}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn:focus-visible,.icon-btn:focus-visible,#graph:focus-visible,input:focus-visible,.seg button:focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+.bench .btn{background:var(--bench-btn); color:var(--scene-ink); border-color:var(--bench-edge)}
+.bench .btn:hover:not(:disabled){background:var(--bench-btn-hover)}
+.bench .btn.square{width:40px; height:40px; padding:0; font-size:1.3rem; font-weight:700}
+.bench .btn-primary,.btn-primary{background:var(--accent); color:var(--accent-ink); border-color:transparent; font-weight:700; font-size:1.05rem; padding:.7em 1.3em}
+.bench .btn-primary:hover:not(:disabled){background:var(--accent-hover)}
+.launch-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.seg{display:inline-flex; border:1px solid var(--bench-edge); border-radius:7px; overflow:hidden}
+.seg button{font:inherit; font-size:.9rem; background:var(--bench-btn); color:var(--scene-ink); border:0; padding:.45em .8em; cursor:pointer}
+.seg button+button{border-left:1px solid var(--bench-edge)}
+.seg button[aria-pressed="true"]{background:var(--scene-ink); color:var(--scene-bg); font-weight:700}
+.seg button:disabled{opacity:.45; cursor:not-allowed}
+.comp-seg{display:flex; width:100%}
+.comp-seg button{flex:1 1 0; min-width:0; padding:.65em .3em; font-size:.95rem; font-variant-numeric:tabular-nums}
+.speed-row{display:flex; flex-wrap:wrap; align-items:center; gap:10px; color:var(--scene-ink-soft); font-size:.95rem}
+.trial-count{margin:0; color:var(--scene-ink-soft); font-size:.95rem}
+.trial-count strong{color:var(--scene-ink)}
+.givens{margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px; border-top:1px solid var(--bench-edge); padding-top:14px}
+.givens div{min-width:0}
+.givens dt{color:var(--scene-ink-soft); font-size:.88rem}
+.givens dd{margin:0; font-weight:700; font-variant-numeric:tabular-nums}
+.givens-note{grid-column:1/-1; margin:0; font-size:.88rem; color:var(--scene-ink-soft)}
+
+/* Graph panel */
+.plot{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 14px 16px; min-width:0}
+.plot-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
+.plot-head h2{font-size:1.2rem; margin:0}
+.plot-tools{display:flex; gap:8px; flex-wrap:wrap}
+.plot-tools .btn{font-size:.88rem; padding:.45em .8em}
+#graph{display:block; width:100%; height:clamp(300px,36vw,450px); touch-action:none; cursor:crosshair; border-radius:6px}
+.readout-row{display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap}
+.readout{flex:1 1 220px; min-height:2.6em; display:flex; align-items:center; padding:.35em .75em; background:var(--bg); border-radius:7px; font-variant-numeric:tabular-nums; font-size:.98rem}
+.icon-btn{display:inline-grid; place-items:center; width:40px; height:40px; border-radius:7px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); cursor:pointer; padding:0}
+.icon-btn:hover{border-color:var(--ink-soft)}
+.icon-btn svg{width:20px; height:20px}
+.hint{margin:8px 0 0; font-size:.88rem; color:var(--ink-soft)}
+.runs{margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
+.runs-head{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:6px}
+.runs-head h3{margin:0; font-size:1.05rem}
+.runs-head .btn{font-size:.85rem; padding:.4em .7em}
+.run-list{list-style:none; margin:0; padding:0; max-height:260px; overflow-y:auto; border:1px solid var(--line); border-radius:8px}
+.run-list:empty::before{content:"No runs yet. Choose a compression and press Launch cart."; display:block; padding:12px; color:var(--ink-soft); font-size:.92rem}
+.run-list li{display:grid; grid-template-columns:40px 18px 1fr auto 40px; align-items:center; gap:8px; padding:4px 6px; border-bottom:1px solid var(--line)}
+.run-list li:last-child{border-bottom:0}
+.run-list li.hidden-run .run-name,.run-list li.hidden-run .run-angle{color:var(--ink-soft)}
+.run-list li.hidden-run .swatch{opacity:.3}
+.run-list .icon-btn{width:34px; height:34px; border-color:transparent; background:transparent}
+.run-list .icon-btn:hover{border-color:var(--line-strong)}
+.swatch{width:14px; height:14px; border-radius:50%}
+.run-name{font-weight:700}
+.run-angle{font-variant-numeric:tabular-nums; color:var(--ink-soft)}
+.live-tag{font-size:.82rem; color:var(--accent); font-weight:700}
+
+/* Text sections */
+.section{padding:clamp(30px,5vw,52px) 0 0}
+.section h2{font-size:clamp(1.35rem,2.4vw,1.65rem); margin:0 0 .6em; line-height:1.2}
+.section h3{font-size:1.1rem; margin:1.2em 0 .4em}
+.cols{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(20px,4vw,56px)}
+@media (max-width:820px){ .cols{grid-template-columns:minmax(0,1fr)} }
+.prose{max-width:66ch}
+.prose p{margin:0 0 .8em}
+.prose ul,.prose ol{margin:0 0 .9em; padding-left:1.3em}
+.prose li{margin-bottom:.45em}
+.prose li::marker{color:var(--ink-soft)}
+.kbd{display:inline-block; min-width:1.6em; padding:0 .35em; border:1px solid var(--line-strong); border-bottom-width:2px; border-radius:4px; font-size:.88em; text-align:center; background:var(--surface)}
+
+.sheets{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(16px,3vw,32px)}
+@media (max-width:820px){ .sheets{grid-template-columns:minmax(0,1fr)} }
+.sheet{background:var(--paper); border:1px solid var(--paper-edge); border-radius:4px; padding:22px 24px 20px; box-shadow:5px 5px 0 -1px var(--bg), 5px 5px 0 0 var(--paper-edge)}
+.sheet h3{margin:0 0 .2em; font-size:1.15rem}
+.sheet .sheet-sub{margin:0 0 1em; color:var(--ink-soft); font-size:.95rem}
+.sheet ol{margin:0; padding-left:1.3em}
+.sheet li{margin-bottom:.7em}
+
+footer{padding:44px 0 40px; color:var(--ink-soft); font-size:.88rem}
+
+@media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="page-head">
+  <h1>Spring-launched cart: plunger compression</h1>
+  <p>AP Physics 1 virtual lab. Launch a spring-loaded cart up a ramp with five different plunger compressions, read the position–time graph to find how far the cart travels, and use a linearized graph to determine the spring constant <i>k</i> of the cart’s plunger.</p>
+</header>
+
+<main class="lab">
+  <section class="bench" aria-label="Apparatus and controls">
+    <div class="scene-wrap">
+      <canvas id="scene" role="img" aria-label="Ramp at 30 degrees with a spring-loaded cart at the bottom end. The plunger compression changes with the compression setting."></canvas>
+    </div>
+    <div class="bench-body">
+      <div>
+        <span class="ctl-label" id="compLabel">Plunger compression</span>
+        <div class="seg comp-seg" id="compGroup" role="group" aria-labelledby="compLabel">
+          <button type="button" data-comp="2" aria-pressed="false">2.0 cm</button>
+          <button type="button" data-comp="3" aria-pressed="false">3.0 cm</button>
+          <button type="button" data-comp="4" aria-pressed="true">4.0 cm</button>
+          <button type="button" data-comp="5" aria-pressed="false">5.0 cm</button>
+          <button type="button" data-comp="6" aria-pressed="false">6.0 cm</button>
+        </div>
+      </div>
+      <div class="launch-row">
+        <button class="btn btn-primary" id="launch" type="button">Launch cart</button>
+        <button class="btn" id="stop" type="button" disabled>Stop recording</button>
+      </div>
+      <div class="speed-row">
+        <span id="speedLabel">Playback speed</span>
+        <div class="seg" id="speedGroup" role="group" aria-labelledby="speedLabel">
+          <button type="button" data-speed="1" aria-pressed="true">1×</button>
+          <button type="button" data-speed="2" aria-pressed="false">2×</button>
+          <button type="button" data-speed="4" aria-pressed="false">4×</button>
+        </div>
+      </div>
+      <p class="trial-count" id="trialCount" aria-live="polite">Runs saved at this compression: <strong>0</strong></p>
+      <dl class="givens">
+        <div><dt>Cart mass</dt><dd>m = 0.250 kg</dd></div>
+        <div><dt>Ramp angle</dt><dd>θ = 30°</dd></div>
+        <div><dt>Gravitational field strength</dt><dd>g = 10 m/s²</dd></div>
+        <div><dt>Position sensor</dt><dd>100 samples per second</dd></div>
+        <p class="givens-note">Choose one of the five plunger settings before each launch. The ramp angle stays the same.</p>
+      </dl>
+    </div>
+  </section>
+
+  <section class="plot" aria-label="Position versus time graph">
+    <div class="plot-head">
+      <h2>Position vs. time</h2>
+      <div class="plot-tools">
+        <button class="btn" id="fit" type="button">Scale to fit</button>
+        <button class="btn" id="clearPins" type="button">Clear pins</button>
+      </div>
+    </div>
+    <canvas id="graph" tabindex="0" aria-label="Graph of cart position along the track versus time. Move the pointer or use the left and right arrow keys to read data points."></canvas>
+    <div class="readout-row">
+      <button class="icon-btn" id="prevPt" type="button" aria-label="Previous data point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="readout" id="readout" aria-live="polite">Point at the graph to read a value.</div>
+      <button class="icon-btn" id="nextPt" type="button" aria-label="Next data point"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="btn" id="pinPt" type="button">Pin value</button>
+    </div>
+    <p class="hint">Click a data point to pin its value. Drag a pin to move it, and double-click a pin to remove it. Drag anywhere else on the graph to zoom in. Use <span class="kbd">←</span> <span class="kbd">→</span> to step through data points and <span class="kbd">Enter</span> to pin a value.</p>
+    <div class="runs">
+      <div class="runs-head">
+        <h3>Runs</h3>
+        <div class="plot-tools">
+          <button class="btn" id="showAll" type="button">Show all</button>
+          <button class="btn" id="hideAll" type="button">Hide all</button>
+          <button class="btn" id="deleteAll" type="button">Delete all runs</button>
+        </div>
+      </div>
+      <ul class="run-list" id="runList"></ul>
+    </div>
+  </section>
+</main>
+
+<section class="section" aria-labelledby="howTitle">
+  <div class="cols">
+    <div class="prose">
+      <h2 id="howTitle">How the simulation works</h2>
+      <p>The cart has a spring-loaded plunger at its lower end. When the plunger is released, the spring pushes against the stop at the bottom of the ramp and launches the cart up the track.</p>
+      <ul>
+        <li>Choose one of the five plunger compression settings, then press <b>Launch cart</b>. Recording starts right away, and the cart is released about one second later. The ramp angle stays at 30°.</li>
+        <li>A sensor in the cart’s wheel records the cart’s position along the track 100 times per second. Position 0 is the release point, with the plunger fully compressed. Up the ramp is positive.</li>
+        <li>Each launch is saved as a new run. Two launches with the same compression do not give exactly the same result, just as with a real cart.</li>
+        <li>There is no data table. You read every value from the graph. Move the pointer over the graph and the readout snaps to the nearest data point. Step from point to point with the arrow keys or the arrow buttons, and click a point to pin its value to the graph. You can pin several values and drag each pin to a clear spot. Double-click a pin to remove it.</li>
+        <li>Use the eye button in the run list to hide runs you are not reading. Your runs stay saved in this browser if you reload the page.</li>
+      </ul>
+    </div>
+    <div class="prose">
+      <h2>Procedure</h2>
+      <ol>
+        <li>Choose a compression setting and launch the cart at least five times with that setting.</li>
+        <li>For each run, find the maximum position the cart reaches on its first trip up the ramp. This is the distance <i>d</i>. Use only the first peak, and think about why the later peaks are lower.</li>
+        <li>Repeat for all five compression settings.</li>
+        <li>Calculate the average distance for each compression.</li>
+        <li>Use your derivation to decide which quantities to plot so that the graph is a straight line. Draw the graph by hand and determine <i>k</i> from the slope.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="uncTitle">
+  <div class="prose">
+    <h2 id="uncTitle">Reducing experimental uncertainty</h2>
+    <p>Experimental design questions on the AP Physics 1 exam ask you to describe the steps you would take to reduce experimental uncertainty. In this lab, launches with the same compression do not give exactly the same distance. Perform at least five trials for each compression setting and use the average distance in your analysis.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="reportTitle">
+  <div class="prose">
+    <h2 id="reportTitle">Lab report (two pages)</h2>
+    <p>Submit a two-page report. Write it by hand or type it, but draw the graph by hand on graph paper.</p>
+  </div>
+  <div class="sheets">
+    <article class="sheet" aria-labelledby="p1Title">
+      <h3 id="p1Title">Page 1</h3>
+      <p class="sheet-sub">Derivation and variables</p>
+      <ol>
+        <li>Identify the independent variable, the dependent variable, and at least two controlled variables.</li>
+        <li>Starting from conservation of energy, derive an equation for the distance <i>d</i> the cart travels up the ramp in terms of <i>k</i>, Δ<i>x</i>, <i>m</i>, <i>g</i>, and θ. State the system you chose and any assumptions you made.</li>
+        <li>Rewrite your equation in the form <span style="white-space:nowrap"><i>y</i> = (slope)<i>x</i> + <i>b</i></span>. State which quantity you will plot on the vertical axis and which quantity you will plot on the horizontal axis.</li>
+        <li>Write an expression for the slope in terms of the other quantities, then solve it for <i>k</i>.</li>
+      </ol>
+    </article>
+    <article class="sheet" aria-labelledby="p2Title">
+      <h3 id="p2Title">Page 2</h3>
+      <p class="sheet-sub">Data, graph, and result</p>
+      <ol>
+        <li>Data table: the compression Δ<i>x</i>, the distance <i>d</i> for trials 1 to 5, the average distance, and the calculated values you plot on each axis. Include units in every column heading.</li>
+        <li>Graph: plot your linearized data by hand. Label both axes with the quantity and units, draw a best-fit line, and calculate the slope using two points on the line that are far apart (not two data points).</li>
+        <li>Result: use the numerical value of the slope and your equation from page 1 to calculate <i>k</i>. Show your work and include units.</li>
+      </ol>
+    </article>
+  </div>
+</section>
+
+<footer>
+  Data in this simulation is generated for each launch. Your runs are stored only in this browser.
+</footer>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Model parameters ---------- */
+var P = {
+  m: 0.25,        // cart mass (kg)
+  k: parseInt('271', 16),
+  theta: 30,      // ramp angle (degrees), fixed in this version
+  g: 10,          // m/s^2
+  Lext: 0.07,     // plunger length when fully extended (m)
+  cartLen: 0.17,  // cart length (m)
+  track: 1.2,     // track length (m)
+  sigma: 0.03,    // trial-to-trial spread of launch energy (fraction, 1 SD)
+  c: 1.06,        // damping in the plunger when it hits the stop on the way back (N s/m)
+  mu: 0.015       // rolling resistance after the first peak (lets the cart settle)
+};
+var RUN_COLORS = ['#159e98','#3567d6','#d9502a','#8b4fd0','#c98a00','#2f9a4d','#c23c7c','#5a7286'];
+var STORE = 'springCartCompression.v2';
+var FONT = '"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+var DT_S = 0.01;   // sensor sample period (s), 100 Hz
+
+var state = { runs: [], nextN: 1 };
+var live = null;
+var speed = 1;
+var angle = P.theta;
+var comp = 4;          // plunger compression setting (cm)
+var sceneX0 = 0.04;    // compression shown in the apparatus drawing (m)
+var view = null;
+var active = null;
+var pins = [];
+var drag = null;
+var sceneS = 0;
+var graphGeom = null;
+var deleteArmed = null;
+var pinHits = [];
+var lastPinClick = null;
+
+function $(id){ return document.getElementById(id); }
+var sceneCv = $('scene'), graphCv = $('graph');
+
+/* ---------- Colors from CSS tokens ---------- */
+var C = {};
+var COLOR_NAMES = ['scene-bg','scene-ink','scene-ink-soft','table','table-edge','track-face','track-top','track-edge','tick','cart','cart-shade','wheel','plunger','stand','rec','graph-bg','grid','axis','axis-ink','pin-bg','pin-edge','pin-ink','tip-bg','tip-ink','on-color-light','on-color-dark','ink-soft','focus'];
+function readColors(){
+  var cs = getComputedStyle(document.documentElement);
+  COLOR_NAMES.forEach(function(n){ C[n] = cs.getPropertyValue('--' + n).trim(); });
+}
+
+/* ---------- Random numbers ---------- */
+function gauss(){
+  var u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+/* ---------- Physics ---------- */
+function simulate(angleDeg, x0){
+  var lim = 2.5 * P.sigma;
+  var eps = Math.max(-lim, Math.min(lim, gauss() * P.sigma));
+  var th = angleDeg * Math.PI / 180, sn = Math.sin(th), cs = Math.cos(th);
+  var dt = 0.0002;                               // integration step (s)
+  var maxSteps = Math.round(10 / dt);
+  var settleSteps = Math.round(1.2 / dt), minSteps = Math.round(3 / dt);
+  var fr = P.mu * P.m * P.g * cs;
+  var traj = new Float64Array(maxSteps + 2);     // position after release, every dt
+  var s = 0, v = 0, launching = true, peaked = false, lastv = 0, lastMove = 0, tPeak = null;
+  var i;
+  for (i = 1; i <= maxSteps; i++){
+    var F = -P.m * P.g * sn;
+    if (s < x0){
+      F += (launching ? P.k * (1 + eps) : P.k) * (x0 - s);
+      if (!launching) F -= P.c * v;
+    }
+    if (peaked){
+      if (Math.abs(v) > 1e-4) F -= (v > 0 ? 1 : -1) * fr;
+      else if (Math.abs(F) <= fr){ F = 0; v = 0; }
+      else F -= (F > 0 ? 1 : -1) * fr;
+    }
+    v += F / P.m * dt;
+    s += v * dt;
+    traj[i] = s;
+    if (launching && s >= x0) launching = false;
+    if (lastv > 0 && v <= 0){
+      if (!peaked) tPeak = (i - 1 + lastv / (lastv - v)) * dt;
+      peaked = true;
+    }
+    lastv = v;
+    if (Math.abs(v) > 0.002) lastMove = i;
+    if (i > minSteps && i > lastMove + settleSteps) break;
+  }
+  var nSteps = Math.min(i, maxSteps);
+  // Release about one second after recording starts
+  var tRel = 0.8 + Math.random() * 0.6;
+  if (tPeak !== null){
+    var target = Math.round((tRel + tPeak) / DT_S) * DT_S + (Math.random() * 2 - 1) * 0.0015;
+    tRel = target - tPeak;
+  }
+  var tEnd = tRel + nSteps * dt;
+  function posAt(tt){
+    if (tt <= tRel) return 0;
+    var k = (tt - tRel) / dt, j0 = Math.floor(k);
+    if (j0 >= nSteps) return traj[nSteps];
+    var a = k - j0;
+    return traj[j0] * (1 - a) + traj[j0 + 1] * a;
+  }
+  var t = [], x = [], fine = [];
+  for (var j = 0; j / 100 <= tEnd; j++){
+    t.push(j / 100);
+    var val = Math.round(posAt(j / 100) * 1e5) / 1e5;
+    x.push(val === 0 ? 0 : val);
+  }
+  for (var m = 0; m * 0.002 <= tEnd; m++) fine.push(posAt(m * 0.002));
+  return { fine: fine, t: t, x: x };
+}
+
+/* ---------- Storage ---------- */
+function save(){
+  try {
+    var data = { nextN: state.nextN, runs: state.runs.filter(function(r){ return !r.live; }).map(function(r){
+      return { n: r.n, dx: r.dx, visible: r.visible, dt: DT_S, x: r.x };
+    }) };
+    localStorage.setItem(STORE, JSON.stringify(data));
+  } catch (e) {}
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(STORE);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.runs)) return;
+    state.runs = d.runs.filter(function(r){
+      return r && Array.isArray(r.x) && typeof r.n === 'number';
+    }).map(function(r){
+      var dtr = r.dt || DT_S;
+      var t = r.x.map(function(_, i){ return Math.round(i * dtr * 1000) / 1000; });
+      return { n: r.n, dx: r.dx, visible: r.visible !== false, t: t, x: r.x };
+    });
+    var maxN = 0;
+    state.runs.forEach(function(r){ if (r.n > maxN) maxN = r.n; });
+    state.nextN = Math.max(d.nextN || 1, maxN + 1);
+  } catch (e) {}
+}
+
+function runColor(n){ return RUN_COLORS[(n - 1) % RUN_COLORS.length]; }
+function findRun(n){ for (var i = 0; i < state.runs.length; i++) if (state.runs[i].n === n) return state.runs[i]; return null; }
+function revealed(r){
+  if (!r.live || !live) return r.t.length;
+  return Math.max(0, Math.min(r.t.length, Math.floor(live.tau / DT_S + 1e-9) + 1));
+}
+
+/* ---------- Canvas helper ---------- */
+function prep(cv){
+  var rect = cv.getBoundingClientRect();
+  var dpr = window.devicePixelRatio || 1;
+  var W = Math.max(1, Math.round(rect.width)), H = Math.max(1, Math.round(rect.height));
+  var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+  if (cv.width !== pw || cv.height !== ph){ cv.width = pw; cv.height = ph; }
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx: ctx, W: W, H: H };
+}
+function poly(ctx, pts, fill){
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+/* ---------- Apparatus drawing ---------- */
+function currentS(){
+  if (!live) return sceneS;
+  var f = live.fine, k = live.tau / 0.002, i = Math.floor(k);
+  if (i >= f.length - 1) return f[f.length - 1];
+  var a = k - i;
+  return f[i] * (1 - a) + f[i + 1] * a;
+}
+
+function drawScene(){
+  var o = prep(sceneCv), ctx = o.ctx, W = o.W, H = o.H;
+  ctx.fillStyle = C['scene-bg'];
+  ctx.fillRect(0, 0, W, H);
+  var th = angle * Math.PI / 180, ct = Math.cos(th), st = Math.sin(th);
+  var tableH = Math.max(24, H * 0.08), mL = Math.max(18, W * 0.04), mR = Math.max(24, W * 0.06), mT = Math.max(40, H * 0.11);
+  var TH = 0.022;
+  var sc = Math.min((W - mL - mR) / (P.track * ct + 0.06),
+                    (H - tableH - mT) / (P.track * st + 0.06));
+  var tableY = H - tableH;
+  var oy = tableY - sc * (0.03 * st + TH * ct);
+  var ox = mL + sc * (0.03 * ct - TH * st);
+  function pt(a, h){ return [ox + sc * (a * ct - h * st), oy - sc * (a * st + h * ct)]; }
+
+  // table
+  ctx.fillStyle = C['table']; ctx.fillRect(0, tableY, W, tableH);
+  ctx.fillStyle = C['table-edge']; ctx.fillRect(0, tableY, W, 2);
+
+  // support rod and clamp at the upper end
+  var top = pt(P.track - 0.035, -TH);
+  var rodTop = top[1] - 26;
+  ctx.fillStyle = C['stand'];
+  ctx.fillRect(top[0] - 2.5, rodTop, 5, tableY - rodTop);
+  ctx.fillRect(top[0] - 26, tableY - 6, 52, 6);
+  poly(ctx, [pt(P.track - 0.07, -TH - 0.012), pt(P.track, -TH - 0.012), pt(P.track, -TH), pt(P.track - 0.07, -TH)], C['tick']);
+
+  // track
+  poly(ctx, [pt(-0.03, -TH), pt(P.track, -TH), pt(P.track, 0), pt(-0.03, 0)], C['track-face']);
+  poly(ctx, [pt(-0.03, -0.005), pt(P.track, -0.005), pt(P.track, 0.003), pt(-0.03, 0.003)], C['track-top']);
+  ctx.strokeStyle = C['track-edge']; ctx.lineWidth = 1;
+  ctx.beginPath(); var e1 = pt(-0.03, -TH), e2 = pt(P.track, -TH); ctx.moveTo(e1[0], e1[1]); ctx.lineTo(e2[0], e2[1]); ctx.stroke();
+  // metric scale ticks every 5 cm
+  ctx.strokeStyle = C['tick']; ctx.lineWidth = 1;
+  for (var a = 0; a <= P.track + 1e-9; a += 0.05){
+    var big = Math.abs(a * 10 - Math.round(a * 10)) < 1e-6;
+    var p1 = pt(a, -0.006), p2 = pt(a, big ? -0.016 : -0.011);
+    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+  }
+  // end stop
+  poly(ctx, [pt(-0.03, 0), pt(0, 0), pt(0, 0.042), pt(-0.03, 0.042)], C['stand']);
+
+  // cart and plunger
+  var s = currentS();
+  var r = (P.Lext - sceneX0) + s, f = r + P.cartLen;
+  var tip = Math.max(0, r - P.Lext);
+  poly(ctx, [pt(tip, 0.025), pt(r, 0.025), pt(r, 0.033), pt(tip, 0.033)], C['plunger']);
+  poly(ctx, [pt(tip, 0.015), pt(tip + 0.007, 0.015), pt(tip + 0.007, 0.043), pt(tip, 0.043)], C['plunger']);
+  poly(ctx, [pt(r, 0.012), pt(f, 0.012), pt(f, 0.046), pt(f - 0.01, 0.054), pt(r + 0.01, 0.054), pt(r, 0.046)], C['cart']);
+  poly(ctx, [pt(r, 0.012), pt(f, 0.012), pt(f, 0.021), pt(r, 0.021)], C['cart-shade']);
+  var wr = Math.max(2.5, 0.0105 * sc);
+  [r + 0.032, f - 0.032].forEach(function(aw){
+    var c = pt(aw, 0.0105);
+    ctx.beginPath(); ctx.arc(c[0], c[1], wr, 0, Math.PI * 2); ctx.fillStyle = C['wheel']; ctx.fill();
+    ctx.beginPath(); ctx.arc(c[0], c[1], wr * 0.35, 0, Math.PI * 2); ctx.fillStyle = C['tick']; ctx.fill();
+  });
+
+  // angle arc
+  var piv = pt(-0.03, -TH);
+  var R = Math.max(40, Math.min(70, W * 0.11));
+  ctx.strokeStyle = C['scene-ink-soft']; ctx.lineWidth = 1.2;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(piv[0], piv[1]); ctx.lineTo(piv[0] + R + 26, piv[1]); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(piv[0], piv[1], R, -th, 0); ctx.stroke();
+  ctx.fillStyle = C['scene-ink'];
+  ctx.font = 'italic 400 15px ' + FONT;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  var la = -th / 2;
+  ctx.fillText('θ = ' + angle + '°', piv[0] + (R + 9) * Math.cos(la), piv[1] + (R + 9) * Math.sin(la) - 2);
+
+  // readouts
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = '700 ' + Math.round(Math.max(18, Math.min(26, W * 0.042))) + 'px ' + FONT;
+  ctx.fillStyle = C['scene-ink'];
+  ctx.textAlign = 'left';
+  ctx.fillText('Δx = ' + (sceneX0 * 100).toFixed(1) + ' cm', 18, 36);
+  if (live){
+    ctx.font = '700 15px ' + FONT;
+    ctx.fillStyle = C['scene-ink'];
+    ctx.fillText('Recording   t = ' + live.tau.toFixed(1) + ' s', 36, 62);
+    ctx.beginPath(); ctx.arc(24, 57, 5, 0, Math.PI * 2); ctx.fillStyle = C['rec']; ctx.fill();
+  }
+}
+
+/* ---------- Graph ---------- */
+function niceStep(range, target){
+  var raw = range / target;
+  var p = Math.pow(10, Math.floor(Math.log10(raw)));
+  var f = raw / p;
+  var nf = f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10;
+  return nf * p;
+}
+function decimalsFor(step){ return Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); }
+
+function autoView(){
+  var tMax = 0, yMin = 0, yMax = 0, any = false;
+  state.runs.forEach(function(r){
+    if (!r.visible || !r.t.length) return;
+    any = true;
+    tMax = Math.max(tMax, r.t[r.t.length - 1]);
+    for (var i = 0; i < r.x.length; i++){ if (r.x[i] > yMax) yMax = r.x[i]; if (r.x[i] < yMin) yMin = r.x[i]; }
+  });
+  if (!any) return { t0: 0, t1: 8, y0: 0, y1: 0.3 };
+  var span = Math.max(yMax - yMin, 0.05);
+  return { t0: 0, t1: Math.max(tMax, 1), y0: yMin - 0.05 * span, y1: yMax + 0.08 * span };
+}
+
+function drawGraph(){
+  var o = prep(graphCv), ctx = o.ctx, W = o.W, H = o.H;
+  var pad = { l: W < 420 ? 54 : 64, r: 14, t: 14, b: 46 };
+  var pw = Math.max(10, W - pad.l - pad.r), ph = Math.max(10, H - pad.t - pad.b);
+  var v = view || autoView();
+  function X(t){ return pad.l + (t - v.t0) / (v.t1 - v.t0) * pw; }
+  function Y(y){ return pad.t + (v.y1 - y) / (v.y1 - v.y0) * ph; }
+  graphGeom = { pad: pad, pw: pw, ph: ph, v: v, X: X, Y: Y, W: W, H: H };
+
+  ctx.fillStyle = C['graph-bg']; ctx.fillRect(0, 0, W, H);
+
+  // grid and ticks
+  var xs = niceStep(v.t1 - v.t0, W < 480 ? 5 : 9), ys = niceStep(v.y1 - v.y0, H < 340 ? 5 : 7);
+  var xd = decimalsFor(xs), yd = decimalsFor(ys);
+  ctx.font = '400 13px ' + FONT;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = C['grid']; ctx.fillStyle = C['axis-ink'];
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (var tt = Math.ceil(v.t0 / xs) * xs; tt <= v.t1 + 1e-9; tt += xs){
+    var px = Math.round(X(tt)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+    ctx.fillText(tt.toFixed(xd), px, pad.t + ph + 6);
+  }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (var yy = Math.ceil(v.y0 / ys) * ys; yy <= v.y1 + 1e-9; yy += ys){
+    var py = Math.round(Y(yy)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+    ctx.fillText((Math.abs(yy) < 1e-12 ? 0 : yy).toFixed(yd), pad.l - 7, py);
+  }
+  // axes frame and zero line
+  ctx.strokeStyle = C['axis']; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pad.l + 0.5, pad.t); ctx.lineTo(pad.l + 0.5, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph + 0.5); ctx.stroke();
+  if (v.y0 < 0 && v.y1 > 0){
+    var zy = Math.round(Y(0)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, zy); ctx.lineTo(pad.l + pw, zy); ctx.stroke();
+  }
+  // axis titles
+  ctx.fillStyle = C['axis']; ctx.font = '700 13px ' + FONT;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText('Time (s)', pad.l + pw / 2, H - 4);
+  ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+  ctx.textBaseline = 'middle'; ctx.fillText('Position (m)', 0, 0); ctx.restore();
+
+  // data
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+  var spacing = DT_S / (v.t1 - v.t0) * pw;
+  var dotR = spacing >= 3 ? Math.max(1.5, Math.min(3.2, spacing * 0.35)) : 0;
+  var anyRun = false;
+  state.runs.forEach(function(r){
+    if (!r.visible) return;
+    anyRun = true;
+    var n = revealed(r);
+    if (n < 1) return;
+    var col = runColor(r.n);
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (var i = 0; i < n; i++){ var xx = X(r.t[i]), yv = Y(r.x[i]); if (i === 0) ctx.moveTo(xx, yv); else ctx.lineTo(xx, yv); }
+    ctx.stroke();
+    if (dotR > 0){
+      ctx.fillStyle = col;
+      for (var k = 0; k < n; k++){ ctx.beginPath(); ctx.arc(X(r.t[k]), Y(r.x[k]), dotR, 0, Math.PI * 2); ctx.fill(); }
+    }
+  });
+  ctx.restore();
+
+  if (!anyRun){
+    ctx.fillStyle = C['ink-soft']; ctx.font = '400 15px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(state.runs.length ? 'All runs are hidden.' : 'Launch the cart to record your first run.', pad.l + pw / 2, pad.t + ph / 2);
+  }
+
+  // active point
+  var tipArgs = null;
+  if (active){
+    var ar = findRun(active.n);
+    if (ar && ar.visible && active.i < revealed(ar)){
+      var ax = X(ar.t[active.i]), ay = Y(ar.x[active.i]);
+      if (ax >= pad.l - 1 && ax <= pad.l + pw + 1 && ay >= pad.t - 1 && ay <= pad.t + ph + 1){
+        ctx.strokeStyle = C['axis']; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(ax, pad.t); ctx.lineTo(ax, pad.t + ph); ctx.moveTo(pad.l, ay); ctx.lineTo(pad.l + pw, ay); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(ax, ay, 6, 0, Math.PI * 2); ctx.lineWidth = 2.5; ctx.strokeStyle = runColor(ar.n); ctx.stroke();
+        ctx.fillStyle = C['graph-bg']; ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
+        var pinned = pins.some(function(p){ return p.n === active.n && p.i === active.i; });
+        if (!pinned) tipArgs = [ar, active.i, ax, ay];
+      }
+    }
+  }
+
+  // pins (draggable value tags in the run's color), drawn above the crosshair
+  pinHits = [];
+  pins.forEach(function(p){
+    var b = pinBox(ctx, p); if (!b) return;
+    drawPin(ctx, b);
+    pinHits.push({ pin: p, box: b });
+  });
+  if (tipArgs) drawTip(ctx, tipArgs[0], tipArgs[1], tipArgs[2], tipArgs[3]);
+
+  // zoom box
+  if (drag && drag.type === 'zoom' && drag.moved){
+    var x0 = Math.min(drag.x0, drag.x1), y0 = Math.min(drag.y0, drag.y1);
+    ctx.fillStyle = 'rgba(120,140,160,0.14)';
+    ctx.fillRect(x0, y0, Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0));
+    ctx.strokeStyle = C['axis']; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+    ctx.strokeRect(x0 + 0.5, y0 + 0.5, Math.abs(drag.x1 - drag.x0), Math.abs(drag.y1 - drag.y0));
+    ctx.setLineDash([]);
+  }
+}
+
+function roundRect(ctx, x, y, w, h, rad){
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y); ctx.lineTo(x + w - rad, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad); ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad); ctx.quadraticCurveTo(x, y, x + rad, y); ctx.closePath();
+}
+
+function drawTip(ctx, r, i, ax, ay){
+  var g = graphGeom;
+  var lines = ['Run ' + r.n + ' (Δx = ' + r.dx.toFixed(1) + ' cm)', 't = ' + r.t[i].toFixed(2) + ' s', 'x = ' + r.x[i].toFixed(5) + ' m'];
+  ctx.font = '700 13px ' + FONT;
+  var w = 0; lines.forEach(function(l){ w = Math.max(w, ctx.measureText(l).width); });
+  w += 18; var h = 62;
+  var bx = ax + 14, by = ay - h - 12;
+  if (bx + w > g.pad.l + g.pw) bx = ax - w - 14;
+  if (by < g.pad.t) by = ay + 14;
+  if (by + h > g.pad.t + g.ph) by = g.pad.t + g.ph - h;
+  ctx.fillStyle = C['tip-bg']; roundRect(ctx, bx, by, w, h, 6); ctx.fill();
+  ctx.fillStyle = C['tip-ink']; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.font = '400 12px ' + FONT; ctx.fillText(lines[0], bx + 9, by + 7);
+  ctx.font = '700 13px ' + FONT; ctx.fillText(lines[1], bx + 9, by + 24); ctx.fillText(lines[2], bx + 9, by + 41);
+}
+
+var PIN_H = 42;
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function hexLum(hex){
+  var h = hex.replace('#', '');
+  var c = [0, 2, 4].map(function(k){
+    var v = parseInt(h.substr(k, 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function inkOn(hex){ return 1.05 / (hexLum(hex) + 0.05) >= 3 ? C['on-color-light'] : C['on-color-dark']; }
+function pinLines(r, i){ return [r.x[i].toFixed(5) + ' m', 't = ' + r.t[i].toFixed(2) + ' s']; }
+function pinWidth(ctx, r, i){
+  var l = pinLines(r, i);
+  ctx.font = '700 14px ' + FONT; var w1 = ctx.measureText(l[0]).width;
+  ctx.font = '700 12px ' + FONT; var w2 = ctx.measureText(l[1]).width;
+  return Math.ceil(Math.max(w1, w2)) + 20;
+}
+function pinBox(ctx, p){
+  var g = graphGeom; if (!g) return null;
+  var r = findRun(p.n); if (!r || !r.visible || p.i >= revealed(r)) return null;
+  var px = g.X(r.t[p.i]), py = g.Y(r.x[p.i]);
+  if (px < g.pad.l - 1 || px > g.pad.l + g.pw + 1 || py < g.pad.t - 1 || py > g.pad.t + g.ph + 1) return null;
+  var w = pinWidth(ctx, r, p.i), h = PIN_H;
+  var cx0 = px + p.dx, cy0 = py + p.dy;
+  var cx = clamp(cx0, g.pad.l + w / 2 + 2, g.pad.l + g.pw - w / 2 - 2);
+  var cy = clamp(cy0, g.pad.t + h / 2 + 2, g.pad.t + g.ph - h / 2 - 2);
+  return { r: r, i: p.i, px: px, py: py, cx: cx, cy: cy, w: w, h: h, x: cx - w / 2, y: cy - h / 2, fits: cx === cx0 && cy === cy0 };
+}
+function boxesOverlap(a, b, m){ return a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m; }
+function placePin(p){
+  var ctx = graphCv.getContext('2d');
+  var others = pins.filter(function(q){ return q !== p; }).map(function(q){ return pinBox(ctx, q); }).filter(Boolean);
+  var cands = [[0,-56],[0,56],[90,-56],[-90,-56],[0,-108],[90,56],[-90,56],[0,108],[130,0],[-130,0],[90,-108],[-90,-108],[0,-160]];
+  for (var k = 0; k < cands.length; k++){
+    p.dx = cands[k][0]; p.dy = cands[k][1];
+    var b = pinBox(ctx, p);
+    if (!b || !b.fits) continue;
+    if (b.px > b.x - 8 && b.px < b.x + b.w + 8 && b.py > b.y - 8 && b.py < b.y + b.h + 8) continue;
+    if (others.every(function(o){ return !boxesOverlap(b, o, 6); })) return;
+  }
+  p.dx = 0; p.dy = -56;
+}
+function drawPin(ctx, b){
+  var col = runColor(b.r.n);
+  ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(b.px, b.py); ctx.lineTo(b.cx, b.cy); ctx.stroke();
+  ctx.beginPath(); ctx.arc(b.px, b.py, 4.5, 0, Math.PI * 2);
+  ctx.fillStyle = col; ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = C['graph-bg']; ctx.stroke();
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.22)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+  ctx.fillStyle = col; roundRect(ctx, b.x, b.y, b.w, b.h, 6); ctx.fill();
+  ctx.restore();
+  var l = pinLines(b.r, b.i);
+  ctx.fillStyle = inkOn(col); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '700 14px ' + FONT; ctx.fillText(l[0], b.cx, b.cy - 7);
+  ctx.font = '700 12px ' + FONT; ctx.fillText(l[1], b.cx, b.cy + 10);
+}
+
+/* ---------- Readout ---------- */
+function updateReadout(){
+  var el = $('readout');
+  if (!active){ el.textContent = 'Point at the graph to read a value.'; return; }
+  var r = findRun(active.n);
+  if (!r){ el.textContent = 'Point at the graph to read a value.'; return; }
+  el.textContent = 'Run ' + r.n + ' (Δx = ' + r.dx.toFixed(1) + ' cm):  t = ' + r.t[active.i].toFixed(2) + ' s,  position = ' + r.x[active.i].toFixed(5) + ' m';
+}
+
+function nearestPoint(mx, my){
+  var g = graphGeom; if (!g) return null;
+  var best = null, bd = 36 * 36;
+  state.runs.forEach(function(r){
+    if (!r.visible) return;
+    var n = revealed(r);
+    for (var i = 0; i < n; i++){
+      var dx = g.X(r.t[i]) - mx, dy = g.Y(r.x[i]) - my, d = dx * dx + dy * dy;
+      if (d < bd){ bd = d; best = { n: r.n, i: i }; }
+    }
+  });
+  return best;
+}
+
+function stepPoint(dir){
+  if (!active || !findRun(active.n) || !findRun(active.n).visible){
+    var vis = state.runs.filter(function(r){ return r.visible && revealed(r) > 0; });
+    if (!vis.length) return;
+    active = { n: vis[vis.length - 1].n, i: 0 };
+  } else {
+    var r = findRun(active.n);
+    active.i = Math.max(0, Math.min(revealed(r) - 1, active.i + dir));
+  }
+  updateReadout(); drawGraph();
+}
+
+function togglePin(){
+  if (!active) return;
+  for (var k = 0; k < pins.length; k++){
+    if (pins[k].n === active.n && pins[k].i === active.i){ pins.splice(k, 1); drawGraph(); return; }
+  }
+  var p = { n: active.n, i: active.i, dx: 0, dy: -56 };
+  pins.push(p);
+  placePin(p);
+  drawGraph();
+}
+
+/* ---------- Pointer interaction on graph ---------- */
+function localXY(e){ var rect = graphCv.getBoundingClientRect(); return [e.clientX - rect.left, e.clientY - rect.top]; }
+function hitPin(x, y){
+  for (var k = pinHits.length - 1; k >= 0; k--){
+    var b = pinHits[k].box;
+    if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return pinHits[k];
+  }
+  return null;
+}
+function removePin(p){ var k = pins.indexOf(p); if (k >= 0) pins.splice(k, 1); }
+graphCv.addEventListener('pointerdown', function(e){
+  var p = localXY(e);
+  try { graphCv.setPointerCapture(e.pointerId); } catch (err) {}
+  var hit = hitPin(p[0], p[1]);
+  if (hit){
+    var now = Date.now();
+    if (lastPinClick && lastPinClick.pin === hit.pin && now - lastPinClick.time < 450){
+      removePin(hit.pin); lastPinClick = null; drag = null;
+      graphCv.style.cursor = 'crosshair';
+      drawGraph();
+      return;
+    }
+    removePin(hit.pin); pins.push(hit.pin);   // bring to front
+    drag = { type: 'pin', pin: hit.pin, sx: p[0], sy: p[1], dx0: hit.box.cx - hit.box.px, dy0: hit.box.cy - hit.box.py, moved: false };
+    graphCv.style.cursor = 'grabbing';
+    drawGraph();
+    return;
+  }
+  drag = { type: 'zoom', x0: p[0], y0: p[1], x1: p[0], y1: p[1], moved: false };
+});
+graphCv.addEventListener('pointermove', function(e){
+  var p = localXY(e);
+  if (drag && drag.type === 'pin'){
+    if (Math.abs(p[0] - drag.sx) > 3 || Math.abs(p[1] - drag.sy) > 3) drag.moved = true;
+    drag.pin.dx = drag.dx0 + p[0] - drag.sx;
+    drag.pin.dy = drag.dy0 + p[1] - drag.sy;
+    drawGraph();
+    return;
+  }
+  if (drag){
+    drag.x1 = p[0]; drag.y1 = p[1];
+    if (Math.abs(drag.x1 - drag.x0) > 6 || Math.abs(drag.y1 - drag.y0) > 6) drag.moved = true;
+    drawGraph();
+    return;
+  }
+  if (e.pointerType === 'touch') return;
+  if (hitPin(p[0], p[1])){ graphCv.style.cursor = 'grab'; return; }
+  graphCv.style.cursor = 'crosshair';
+  var np = nearestPoint(p[0], p[1]);
+  if (np){ active = np; updateReadout(); }
+  drawGraph();
+});
+function endDrag(e){
+  if (!drag) return;
+  var d = drag; drag = null;
+  var g = graphGeom;
+  if (d.type === 'pin'){
+    var pb = pinBox(graphCv.getContext('2d'), d.pin);
+    if (pb){ d.pin.dx = pb.cx - pb.px; d.pin.dy = pb.cy - pb.py; }
+    lastPinClick = d.moved ? null : { pin: d.pin, time: Date.now() };
+    graphCv.style.cursor = 'grab';
+    drawGraph();
+    return;
+  }
+  if (d.moved){
+    var xa = Math.max(g.pad.l, Math.min(d.x0, d.x1)), xb = Math.min(g.pad.l + g.pw, Math.max(d.x0, d.x1));
+    var ya = Math.max(g.pad.t, Math.min(d.y0, d.y1)), yb = Math.min(g.pad.t + g.ph, Math.max(d.y0, d.y1));
+    if (xb - xa > 10 && yb - ya > 10){
+      var v = g.v;
+      view = {
+        t0: v.t0 + (xa - g.pad.l) / g.pw * (v.t1 - v.t0),
+        t1: v.t0 + (xb - g.pad.l) / g.pw * (v.t1 - v.t0),
+        y1: v.y1 - (ya - g.pad.t) / g.ph * (v.y1 - v.y0),
+        y0: v.y1 - (yb - g.pad.t) / g.ph * (v.y1 - v.y0)
+      };
+    }
+  } else {
+    var np = nearestPoint(d.x0, d.y0);
+    if (np){ active = np; updateReadout(); togglePin(); }
+  }
+  drawGraph();
+}
+graphCv.addEventListener('pointerup', endDrag);
+graphCv.addEventListener('pointercancel', function(){ drag = null; drawGraph(); });
+graphCv.addEventListener('keydown', function(e){
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); stepPoint(-1); }
+  else if (e.key === 'ArrowRight'){ e.preventDefault(); stepPoint(1); }
+  else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); togglePin(); }
+  else if (e.key === 'Escape'){ view = null; drawGraph(); }
+});
+$('prevPt').addEventListener('click', function(){ stepPoint(-1); });
+$('nextPt').addEventListener('click', function(){ stepPoint(1); });
+$('pinPt').addEventListener('click', togglePin);
+$('fit').addEventListener('click', function(){ view = null; drawGraph(); });
+$('clearPins').addEventListener('click', function(){ pins = []; drawGraph(); });
+
+/* ---------- Run list ---------- */
+var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.3 6.3C3.6 8.1 2 12 2 12s3.6 7 10 7a9.9 9.9 0 0 0 5.2-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+var TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+function renderRuns(){
+  var list = $('runList');
+  list.innerHTML = '';
+  for (var k = state.runs.length - 1; k >= 0; k--){
+    var r = state.runs[k];
+    var li = document.createElement('li');
+    if (!r.visible) li.className = 'hidden-run';
+    var eye = document.createElement('button');
+    eye.type = 'button'; eye.className = 'icon-btn'; eye.dataset.act = 'toggle'; eye.dataset.n = r.n;
+    eye.setAttribute('aria-pressed', r.visible ? 'true' : 'false');
+    eye.setAttribute('aria-label', (r.visible ? 'Hide' : 'Show') + ' run ' + r.n);
+    eye.innerHTML = r.visible ? EYE : EYE_OFF;
+    var sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = runColor(r.n);
+    var name = document.createElement('span'); name.className = 'run-name'; name.textContent = 'Run ' + r.n;
+    var ang = document.createElement('span'); ang.className = 'run-angle'; ang.textContent = r.dx.toFixed(1) + ' cm';
+    li.appendChild(eye); li.appendChild(sw); li.appendChild(name); li.appendChild(ang);
+    if (r.live){
+      var tag = document.createElement('span'); tag.className = 'live-tag'; tag.textContent = 'recording';
+      li.appendChild(tag);
+    } else {
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'icon-btn'; del.dataset.act = 'delete'; del.dataset.n = r.n;
+      del.setAttribute('aria-label', 'Delete run ' + r.n);
+      del.innerHTML = TRASH;
+      li.appendChild(del);
+    }
+    list.appendChild(li);
+  }
+  updateTrialCount();
+}
+$('runList').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  var n = parseInt(b.dataset.n, 10), r = findRun(n); if (!r) return;
+  if (b.dataset.act === 'toggle'){ r.visible = !r.visible; if (!r.visible && active && active.n === n){ active = null; updateReadout(); } }
+  else if (b.dataset.act === 'delete' && !r.live){
+    state.runs = state.runs.filter(function(q){ return q.n !== n; });
+    pins = pins.filter(function(p){ return p.n !== n; });
+    if (active && active.n === n){ active = null; updateReadout(); }
+  }
+  save(); renderRuns(); drawGraph();
+});
+$('showAll').addEventListener('click', function(){ state.runs.forEach(function(r){ r.visible = true; }); save(); renderRuns(); drawGraph(); });
+$('hideAll').addEventListener('click', function(){ state.runs.forEach(function(r){ if (!r.live) r.visible = false; }); active = null; updateReadout(); save(); renderRuns(); drawGraph(); });
+$('deleteAll').addEventListener('click', function(){
+  var b = $('deleteAll');
+  if (live) return;
+  if (!deleteArmed){
+    b.textContent = 'Click again to delete all';
+    deleteArmed = setTimeout(function(){ deleteArmed = null; b.textContent = 'Delete all runs'; }, 4000);
+    return;
+  }
+  clearTimeout(deleteArmed); deleteArmed = null; b.textContent = 'Delete all runs';
+  state.runs = []; state.nextN = 1; pins = []; active = null; view = null;
+  updateReadout(); save(); renderRuns(); drawGraph();
+});
+
+function updateTrialCount(){
+  var n = state.runs.filter(function(r){ return !r.live && r.dx === comp; }).length;
+  $('trialCount').innerHTML = 'Runs saved at ' + comp.toFixed(1) + ' cm: <strong>' + n + '</strong>';
+}
+
+/* ---------- Compression and launch controls ---------- */
+var compButtons = document.querySelectorAll('#compGroup button');
+function setComp(c){
+  if (live) return;
+  comp = c;
+  compButtons.forEach(function(b){ b.setAttribute('aria-pressed', +b.dataset.comp === c ? 'true' : 'false'); });
+  sceneX0 = comp / 100;
+  sceneS = 0;
+  updateTrialCount();
+  drawScene();
+}
+compButtons.forEach(function(b){ b.addEventListener('click', function(){ setComp(+b.dataset.comp); }); });
+
+document.querySelectorAll('#speedGroup button').forEach(function(b){
+  b.addEventListener('click', function(){
+    speed = +b.dataset.speed;
+    document.querySelectorAll('#speedGroup button').forEach(function(o){ o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+  });
+});
+
+function setRunning(on){
+  $('launch').disabled = on;
+  $('stop').disabled = !on;
+  compButtons.forEach(function(b){ b.disabled = on; });
+  $('deleteAll').disabled = on;
+}
+
+function launch(){
+  if (live) return;
+  var sim = simulate(angle, comp / 100);
+  sceneX0 = comp / 100;
+  var run = { n: state.nextN++, dx: comp, visible: true, t: sim.t, x: sim.x, live: true };
+  state.runs.push(run);
+  live = { run: run, fine: sim.fine, endT: (sim.fine.length - 1) * 0.002, tau: 0, last: null };
+  view = null;
+  setRunning(true);
+  renderRuns();
+  requestAnimationFrame(tick);
+}
+function tick(ts){
+  if (!live) return;
+  if (live.last === null) live.last = ts;
+  var dtw = Math.min(0.1, (ts - live.last) / 1000);
+  live.last = ts;
+  live.tau += dtw * speed;
+  if (live.tau >= live.endT){ live.tau = live.endT; finish(false); return; }
+  drawScene(); drawGraph();
+  requestAnimationFrame(tick);
+}
+function finish(stopped){
+  var run = live.run;
+  sceneS = currentS();
+  if (stopped){
+    var n = revealed(run);
+    run.t = run.t.slice(0, Math.max(1, n));
+    run.x = run.x.slice(0, Math.max(1, n));
+  }
+  run.live = false;
+  live = null;
+  setRunning(false);
+  save(); renderRuns(); drawScene(); drawGraph();
+}
+$('launch').addEventListener('click', launch);
+$('stop').addEventListener('click', function(){ if (live) finish(true); });
+
+/* ---------- Setup ---------- */
+function redrawAll(){ drawScene(); drawGraph(); }
+readColors();
+load();
+renderRuns();
+setComp(4);
+updateReadout();
+redrawAll();
+if (window.ResizeObserver){ new ResizeObserver(function(){ redrawAll(); }).observe(document.body); }
+else window.addEventListener('resize', redrawAll);
+if (window.matchMedia){
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  var onScheme = function(){ readColors(); redrawAll(); };
+  if (mq.addEventListener) mq.addEventListener('change', onScheme); else if (mq.addListener) mq.addListener(onScheme);
+}
+new MutationObserver(function(){ readColors(); redrawAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawAll);
+
+})();
+</script>
+</body>
+</html>
