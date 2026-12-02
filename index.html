@@ -69,26 +69,29 @@ a:focus-visible{outline:3px solid var(--focus); outline-offset:3px; border-radiu
 /* Units and labs */
 main.wrap{padding-top:clamp(36px,6vw,64px)}
 .unit + .unit{margin-top:clamp(40px,6vw,64px)}
-.lab + .lab{margin-top:20px}
 .unit h2{font-size:clamp(1.4rem,2.6vw,1.75rem); line-height:1.2; margin:0 0 18px}
 .unit h2 span{color:var(--ink-soft); font-weight:400}
+/* Three lab cards per row on wide screens, two on tablets, one on phones */
+.labs{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px}
+@media (max-width:900px){ .labs{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:600px){ .labs{grid-template-columns:minmax(0,1fr)} }
 .lab{
-  display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+  display:flex; flex-direction:column;
   background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden;
 }
-@media (max-width:760px){ .lab{grid-template-columns:minmax(0,1fr)} }
-.lab-art{background:var(--art-bg); display:flex; align-items:flex-end}
+.lab-art{background:var(--art-bg)}
 .lab-art svg{display:block; width:100%; height:auto}
-.lab-body{padding:clamp(20px,3vw,32px)}
-.lab-body h3{font-size:1.4rem; line-height:1.2; margin:0 0 .45em}
+.lab-body{padding:20px 20px 22px; display:flex; flex-direction:column; flex:1}
+.lab-body h3{font-size:1.2rem; line-height:1.25; margin:0 0 .5em}
 .lab-body h3 a{text-decoration:none}
 .lab-body h3 a:hover{text-decoration:underline; text-underline-offset:3px}
-.lab-body p{margin:0 0 1em; max-width:60ch}
-.lab-meta{margin:0 0 1.3em; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:8px}
-.lab-meta li{font-size:.88rem; padding:.25em .7em; border:1px solid var(--line-strong); border-radius:999px; color:var(--ink-soft)}
-.topics{font-size:.95rem; color:var(--ink-soft)}
+.lab-body p{margin:0 0 1em; font-size:.97rem}
+.lab-meta{margin:0 0 1.1em; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px}
+.lab-meta li{font-size:.82rem; padding:.2em .65em; border:1px solid var(--line-strong); border-radius:999px; color:var(--ink-soft)}
+.topics{font-size:.9rem; color:var(--ink-soft)}
 .topics b{color:var(--ink)}
 .open{
+  margin-top:auto; align-self:flex-start;
   display:inline-block; text-decoration:none; font-weight:700;
   background:var(--accent); color:var(--accent-ink); padding:.7em 1.3em; border-radius:8px;
 }
@@ -123,11 +126,16 @@ footer p{margin:0 0 .3em}
   <!--
     To add a lab to a unit that already exists, copy the whole <article class="lab"> ... </article> block
     and change the picture, title, description, tags, topics, and both links.
+    The cards sit inside <div class="labs">, which shows three cards per row.
     To add a new unit, copy the whole <section class="unit"> ... </section> block.
+
+    Each lab page needs a link back to this page. See the "Back to all labs" block
+    at the top of any lab page in Unit-3-Energy and copy it (style + link) into the new page.
   -->
 
   <section class="unit" aria-labelledby="unit3">
     <h2 id="unit3">Unit 3 <span>Work, Energy, and Power</span></h2>
+    <div class="labs">
 
     <article class="lab">
       <div class="lab-art" aria-hidden="true">
@@ -248,6 +256,7 @@ footer p{margin:0 0 .3em}
         <a class="open" href="Unit-3-Energy/energy-system-choice.html">Open the simulation</a>
       </div>
     </article>
+    </div>
   </section>
 
   <p class="more">More labs will be added during the year.</p>

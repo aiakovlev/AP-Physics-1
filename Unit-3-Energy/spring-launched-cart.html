@@ -155,10 +155,20 @@ img,video{max-width:100%}
 footer{padding:44px 0 40px; color:var(--ink-soft); font-size:.88rem}
 
 @media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto !important} }
+
+/* Back to all labs: link to the home page. Copy this block and the <a class="home-link"> into new lab pages. */
+.home-link{display:inline-flex; align-items:center; gap:.45em; margin:16px 0 12px; padding:.45em .9em;
+  font-weight:700; font-size:.92rem; line-height:1.2; font-family:inherit; color:inherit; text-decoration:none;
+  border:1px solid currentColor; border-radius:8px; opacity:.85}
+.home-link:hover{opacity:1; background:rgba(127,127,127,.12)}
+.home-link:focus-visible{outline:3px solid #2563d9; outline-offset:2px; opacity:1}
+@media print{ .home-link{display:none} }
 </style>
 </head>
 <body>
 <div class="wrap">
+
+<a class="home-link" href="../index.html"><span aria-hidden="true">&larr;</span> Back to all labs</a>
 
 <header class="page-head">
   <h1>Spring-launched cart on a ramp</h1>
